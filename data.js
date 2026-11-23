@@ -23,6 +23,9 @@
      dependsOn                   entry ids this one needs (for "Remove it" mode)
      pairsWith                   (My Life only) id of a book entry
      note                        (optional) small extra line shown on the card
+     without                     (optional) your own caption for Remove-it mode,
+                                 e.g. "Without Bilbo's pity, the Ring is never destroyed."
+                                 (if left out, a caption is written automatically)
 
    ENDINGS: the "great endings" that depend on small things.
      id, title, text (short description), place, dependsOn (entry ids),

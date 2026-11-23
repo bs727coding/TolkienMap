@@ -1,6 +1,13 @@
 /* ==========================================================================
    Small Beginnings, Great Endings: app logic
    All content comes from window.STORY_DATA (data.js). Nothing here is content.
+
+   Overview of how drawing works:
+   - Each map "view" keeps a registry (view.drawn) of entries whose threads
+     are currently on the map.
+   - syncThreads(view) works out which entries SHOULD be drawn (from Show all,
+     the timeline, Remove-it mode and the open card) and adds/removes only
+     the difference, so new threads animate and removed ones fade out.
    ========================================================================== */
 (function () {
   "use strict";
@@ -14,17 +21,25 @@
   }
 
   /* ---------- settings ---------- */
-  const DRAW_MS = 1500;            // thread draw time
+  const DRAW_MS = 1500;          // thread draw time
+  const STAGGER_MS = 260;        // delay between threads in "Show all"
+  const PLAY_STEP_MS = 2000;     // timeline autoplay step
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const drawMs = () => (reducedMotion.matches ? 0 : DRAW_MS);
+  const staggerMs = () => (reducedMotion.matches ? 0 : STAGGER_MS);
 
   /* ---------- state ---------- */
   const state = {
     currentMapId: null,
     views: {},            // mapId -> view (see buildMaps)
-    openEntryId: null,    // entry (or ending) whose card is open
+    openId: null,         // entry or ending whose card is open
+    openKind: null,       // "entry" | "ending"
     lastTrigger: null,    // element to return focus to when the card closes
-    timers: [],           // pending animation timeouts (cleared on reset)
+    showAll: false,       // "Show all threads" toggle
+    removeMode: false,    // "Remove it" mode
+    lastRemoved: null,    // most recent removal (for the caption)
+    playTimer: null,      // timeline autoplay
+    timers: [],           // pending animation timeouts
     frames: []            // pending animation frames
   };
 
@@ -48,6 +63,7 @@
   }
 
   function getMap(id) { return DATA.maps.find(m => m.id === id); }
+  const currentView = () => state.views[state.currentMapId];
 
   function later(fn, ms) {
     const t = setTimeout(fn, ms);
@@ -56,6 +72,14 @@
   }
 
   const isTodo = s => !s || /TODO/i.test(s);
+  const q = s => `“${s}”`;
+
+  /* "A", "A and B", "A, B, and C" */
+  function listText(items) {
+    if (items.length <= 1) return items.join("");
+    if (items.length === 2) return `${items[0]} and ${items[1]}`;
+    return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+  }
 
   /* If a map has a `projection` (west/east/north/south in degrees), any place or
      region given as { lat, lon } is converted to x/y on the 1000x700 viewBox. */
@@ -105,6 +129,7 @@
       (map.entries || []).forEach(e => {
         if (entryIds.has(e.id)) warn(`duplicate entry id "${e.id}".`);
         entryIds.add(e.id);
+        if (typeof e.order !== "number") warn(`entry "${e.id}" has no numeric order.`);
         if (!placeIds.has(e.originPlace)) warn(`entry "${e.id}": originPlace "${e.originPlace}" is not a place on this map.`);
         (e.consequencePlaces || []).forEach(c => {
           if (!placeIds.has(c)) warn(`entry "${e.id}": consequence place "${c}" is not a place on this map.`);
@@ -143,8 +168,7 @@
 
   function enterApp() {
     const intro = $("#intro");
-    const app = $("#app");
-    app.hidden = false;
+    $("#app").hidden = false;
     intro.classList.add("leaving");
     const done = () => {
       intro.hidden = true;
@@ -195,9 +219,12 @@
 
   function showMap(id) {
     if (!state.views[id] || state.currentMapId === id) return;
-    if (state.currentMapId) {
-      closeCard({ restoreFocus: false });
-      clearThreads(state.views[state.currentMapId]);
+    const prev = currentView();
+    if (prev) {
+      closeCard({ restoreFocus: false, sync: false });
+      stopPlay();
+      if (state.removeMode) setRemoveMode(false);
+      clearAll(prev);
     }
     state.currentMapId = id;
     document.querySelectorAll(".tab").forEach(t => {
@@ -211,6 +238,11 @@
       v.root.setAttribute("aria-hidden", on ? "false" : "true");
       v.root.inert = !on;
     });
+    const view = currentView();
+    updateTimelineUI(view);
+    refreshPins(view);
+    // let the crossfade start before Show-all threads begin drawing
+    if (state.showAll) later(() => syncThreads(view, { stagger: true }), reducedMotion.matches ? 0 : 350);
   }
 
   /* ==========================================================================
@@ -252,7 +284,15 @@
 
       const places = new Map((map.places || []).map(p => [p.id, p]));
       const entries = [...(map.entries || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-      const view = { id: map.id, root, frame, svg, layers, map, places, entries, pins: new Map(), endings: new Map() };
+      const orders = [...new Set(entries.map(e => e.order ?? 0))].sort((a, b) => a - b);
+      const view = {
+        id: map.id, root, frame, svg, layers, map, places, entries, orders,
+        tIndex: Math.max(0, orders.length - 1),   // timeline position (index into orders)
+        removed: new Set(),                       // removed in Remove-it mode
+        pins: new Map(), endings: new Map(),
+        drawn: new Map(),                         // entryId -> { els: [...] }
+        arrived: new Set()                        // entries whose threads have landed
+      };
       state.views[map.id] = view;
 
       if (map.journeyPath) drawJourneyRoad(map, layers.road);
@@ -283,7 +323,6 @@
     svgEl("stop", { offset: "0", "stop-color": "#fff3c0", "stop-opacity": ".85" }, rg);
     svgEl("stop", { offset: ".55", "stop-color": "#f3c04a", "stop-opacity": ".35" }, rg);
     svgEl("stop", { offset: "1", "stop-color": "#e9a92a", "stop-opacity": "0" }, rg);
-
   }
 
   /* background.fit: "none"/"fill" stretches to the map box (coordinates line up
@@ -384,7 +423,7 @@
   const PIN_SPACING = 17;
 
   function drawPins(view) {
-    // Entries that start at the same place are fanned out side by side.
+    // Entries that start at the same place are fanned out.
     const byPlace = new Map();
     view.entries.forEach(e => {
       if (!byPlace.has(e.originPlace)) byPlace.set(e.originPlace, []);
@@ -402,12 +441,10 @@
       const x = place.x + (vertical ? 0 : off);
       const y = place.y + (vertical ? off : 0);
 
-      const label = `${entry.title}. ${isTodo(entry.actor) ? "" : entry.actor + ". "}Begins at ${place.label}.`;
       const g = svgEl("g", {
         class: "pin",
         tabindex: "0",
         role: "button",
-        "aria-label": label,
         "data-entry": entry.id
       }, view.layers.pins);
       svgEl("title", {}, g).textContent = entry.title;
@@ -415,21 +452,61 @@
       svgEl("circle", { class: "pin-halo", cx: x, cy: y, r: 13, fill: `url(#pin-glow-${view.id})` }, g);
       svgEl("circle", { class: "pin-focus", cx: x, cy: y, r: 10.5 }, g);
       svgEl("circle", { class: "pin-core", cx: x, cy: y, r: 4.6 }, g);
+      svgEl("path", { class: "pin-x", d: `M${x - 6} ${y - 6} L${x + 6} ${y + 6} M${x + 6} ${y - 6} L${x - 6} ${y + 6}` }, g);
       const t = svgEl("text", {
         class: "pin-label", x, y: y - 17, "text-anchor": "middle", "aria-hidden": "true"
       }, g);
       t.textContent = entry.title;
 
       const activate = () => {
+        if (g.classList.contains("future")) return;
         state.lastTrigger = g;
-        openEntry(view.id, entry.id);
+        pinActivated(view, entry);
       };
       g.addEventListener("click", e => { e.stopPropagation(); activate(); });
       g.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
       });
 
-      view.pins.set(entry.id, { el: g, x, y });
+      view.pins.set(entry.id, { el: g, x, y, place });
+    });
+  }
+
+  function pinActivated(view, entry) {
+    stopPlay();
+    if (state.removeMode) {
+      const { lost } = lostInfo(view);
+      if (lost.has(entry.id) && !view.removed.has(entry.id)) {
+        openEntry(view.id, entry.id);         // show why it's lost
+      } else {
+        toggleRemoved(view, entry.id);
+      }
+      return;
+    }
+    openEntry(view.id, entry.id);
+  }
+
+  /* Update every pin's classes/labels for the timeline, removals and selection. */
+  function refreshPins(view) {
+    const maxOrder = view.orders[view.tIndex];
+    const { lost } = lostInfo(view);
+    view.pins.forEach(({ el, place }, id) => {
+      const entry = view.entries.find(e => e.id === id);
+      const future = (entry.order ?? 0) > maxOrder;
+      const removed = view.removed.has(id);
+      const isLost = lost.has(id) && !removed;
+      el.classList.toggle("future", future);
+      el.classList.toggle("removed", removed);
+      el.classList.toggle("lost", isLost);
+      el.classList.toggle("active", state.openKind === "entry" && state.openId === id);
+      el.setAttribute("tabindex", future ? "-1" : "0");
+      el.setAttribute("aria-hidden", future ? "true" : "false");
+
+      let label = `${entry.title}. ${isTodo(entry.actor) ? "" : entry.actor + ". "}Begins at ${place.label}.`;
+      if (removed) label = `Removed: ${entry.title}. Activate to restore it.`;
+      else if (isLost) label = `Lost: ${entry.title}. It depended on something that was removed.`;
+      else if (state.removeMode) label = `Remove ${entry.title} from the story.`;
+      el.setAttribute("aria-label", label);
     });
   }
 
@@ -462,7 +539,7 @@
       const t = svgEl("text", { class: "ending-label", x: p.x + dx, y: p.y + dy, "aria-hidden": "true" }, g);
       t.textContent = en.title;
 
-      const activate = () => { state.lastTrigger = g; openEnding(view.id, en.id); };
+      const activate = () => { stopPlay(); state.lastTrigger = g; openEnding(view.id, en.id); };
       g.addEventListener("click", e => { e.stopPropagation(); activate(); });
       g.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
@@ -471,13 +548,49 @@
     });
   }
 
-  function lightEndingsFor(view, entryId, delay) {
+  /* An ending is "lost" if anything it depends on was removed (or lost);
+     it is "lit" once one of its small things has arrived on the map. */
+  function refreshEndings(view) {
+    const { lost } = lostInfo(view);
     view.endings.forEach(({ el, data }) => {
-      if ((data.dependsOn || []).includes(entryId)) {
-        later(() => el.classList.add("lit"), delay);
-      }
+      const deps = data.dependsOn || [];
+      const isLost = deps.some(d => view.removed.has(d) || lost.has(d));
+      el.classList.toggle("lost", isLost);
+      el.classList.toggle("lit", !isLost && deps.some(d => view.arrived.has(d)));
+      el.setAttribute("aria-label", `${isLost ? "Lost great ending" : "Great ending"}: ${data.title}`);
     });
   }
+
+  /* ==========================================================================
+     DEPENDENCIES (Remove-it mode)
+     ========================================================================== */
+  /* Everything that depends, directly or transitively, on a removed entry.
+     Returns { lost: Set of entry ids, cause: Map lostId -> removed root id }. */
+  function lostInfo(view, roots = view.removed) {
+    const dependents = new Map();
+    view.entries.forEach(e => (e.dependsOn || []).forEach(d => {
+      if (!dependents.has(d)) dependents.set(d, []);
+      dependents.get(d).push(e.id);
+    }));
+    const lost = new Set();
+    const cause = new Map();
+    roots.forEach(root => {
+      const queue = [root];
+      while (queue.length) {
+        const id = queue.shift();
+        (dependents.get(id) || []).forEach(dep => {
+          if (!lost.has(dep) && !roots.has(dep)) {
+            lost.add(dep);
+            cause.set(dep, root);
+            queue.push(dep);
+          }
+        });
+      }
+    });
+    return { lost, cause };
+  }
+
+  const isGone = (view, id) => view.removed.has(id) || lostInfo(view).lost.has(id);
 
   /* ==========================================================================
      THREADS
@@ -498,42 +611,112 @@
     return `M${a.x} ${a.y} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x} ${b.y}`;
   }
 
-  function clearThreads(view) {
+  /* Which entries should have threads on the map right now? */
+  function wantedEntries(view) {
+    const want = new Set();
+    const maxOrder = view.orders[view.tIndex];
+    const { lost } = lostInfo(view);
+    const ok = e => !view.removed.has(e.id) && !lost.has(e.id);
+    if (state.showAll || state.removeMode) {
+      view.entries.forEach(e => { if ((e.order ?? 0) <= maxOrder && ok(e)) want.add(e.id); });
+    }
+    if (state.openKind === "entry") {
+      const e = view.entries.find(x => x.id === state.openId);
+      if (e && ok(e)) want.add(e.id);
+    } else if (state.openKind === "ending") {
+      const en = view.endings.get(state.openId);
+      (en ? en.data.dependsOn || [] : []).forEach(id => {
+        const e = view.entries.find(x => x.id === id);
+        if (e && ok(e)) want.add(id);
+      });
+    }
+    return want;
+  }
+
+  /* Add/remove only the difference between what is drawn and what is wanted. */
+  function syncThreads(view, { stagger = false } = {}) {
+    const want = wantedEntries(view);
+    [...view.drawn.keys()].forEach(id => { if (!want.has(id)) undrawEntry(view, id); });
+    let k = 0;
+    view.entries.forEach(e => {
+      if (want.has(e.id) && !view.drawn.has(e.id)) drawEntry(view, e, stagger ? k++ * staggerMs() : 0);
+    });
+    updateFocus(view);
+    refreshEndings(view);
+  }
+
+  /* When a card is open while many threads show, dim the others. */
+  function updateFocus(view) {
+    const focusIds = new Set();
+    if (state.openKind === "entry") focusIds.add(state.openId);
+    if (state.openKind === "ending") {
+      const en = view.endings.get(state.openId);
+      (en ? en.data.dependsOn || [] : []).forEach(id => focusIds.add(id));
+    }
+    const focusedDrawn = [...focusIds].filter(id => view.drawn.has(id)).length;
+    const dim = focusedDrawn > 0 && view.drawn.size > focusedDrawn;
+    view.svg.classList.toggle("has-focus", dim);
+    view.drawn.forEach((rec, id) => rec.els.forEach(el => el.classList.toggle("focus", focusIds.has(id))));
+  }
+
+  function clearAll(view) {
     state.timers.forEach(clearTimeout);
     state.frames.forEach(cancelAnimationFrame);
     state.timers = [];
     state.frames = [];
     view.layers.threads.replaceChildren();
     view.layers.glows.replaceChildren();
-    view.pins.forEach(p => p.el.classList.remove("active"));
-    view.endings.forEach(e => e.el.classList.remove("lit"));
+    view.drawn.clear();
+    view.arrived.clear();
+    view.svg.classList.remove("has-focus");
+    refreshPins(view);
+    refreshEndings(view);
+  }
+
+  function undrawEntry(view, id, { fade = true } = {}) {
+    const rec = view.drawn.get(id);
+    if (!rec) return;
+    view.drawn.delete(id);
+    view.arrived.delete(id);
+    rec.els.forEach(el => {
+      if (fade && !reducedMotion.matches) {
+        el.classList.add("fading");
+        setTimeout(() => el.remove(), 700);
+      } else {
+        el.remove();
+      }
+    });
   }
 
   /* Draw one entry's thread(s) and glows. `delay` lets several entries stagger. */
   function drawEntry(view, entry, delay = 0) {
     const pin = view.pins.get(entry.id);
-    if (!pin) return;
+    if (!pin || view.drawn.has(entry.id)) return;
+    const rec = { els: [] };
+    view.drawn.set(entry.id, rec);
+    const stillDrawn = () => view.drawn.get(entry.id) === rec;
+
     const origin = { x: pin.x, y: pin.y };
     const targets = (entry.consequencePlaces || []).map(id => view.places.get(id)).filter(Boolean);
     const dur = drawMs();
+    let landAt = delay;
 
     if (!targets.length) {
       // Single-place entry: a glow where it happened, no long thread.
-      const place = view.places.get(entry.originPlace);
-      addRing(view, place || origin, delay, entry.id);
-      lightEndingsFor(view, entry.id, delay);
-      return;
+      rec.els.push(addRing(view, pin.place || origin, delay, entry.id));
     }
 
     targets.forEach((place, k) => {
       const d = threadPath(origin, place);
       const g = svgEl("g", { class: "thread", "data-entry": entry.id }, view.layers.threads);
+      rec.els.push(g);
       // Glow = stacked translucent strokes (no blur filters: far cheaper to animate)
       const parts = ["thread-halo", "thread-shadow", "thread-glow", "thread-core"]
         .map(cls => svgEl("path", { class: cls, d }, g));
       const core = parts[parts.length - 1];
       const len = core.getTotalLength();
       const start = delay + k * 180;
+      landAt = Math.max(landAt, start + dur);
 
       parts.forEach(p => {
         p.style.strokeDasharray = `${len} ${len}`;
@@ -554,9 +737,15 @@
           p.style.strokeDashoffset = 0;
         }), start + dur);
       }
-      addRing(view, place, start + dur, entry.id);
+      rec.els.push(addRing(view, place, start + dur, entry.id));
     });
-    lightEndingsFor(view, entry.id, delay + dur);
+
+    const arrive = () => {
+      if (!stillDrawn()) return;
+      view.arrived.add(entry.id);
+      refreshEndings(view);
+    };
+    if (landAt === 0) arrive(); else later(arrive, landAt);
   }
 
   /* A bright spark that rides the front of the thread as it draws. */
@@ -566,6 +755,7 @@
     later(() => {
       const t0 = performance.now();
       const step = now => {
+        if (!spark.isConnected) return;
         const t = Math.min(1, (now - t0) / dur);
         const pt = path.getPointAtLength(len * ease(t));
         spark.setAttribute("cx", pt.x);
@@ -583,19 +773,19 @@
     svgEl("circle", { class: "landing-glow", cx: place.x, cy: place.y, r: 30, fill: `url(#ring-glow-${view.id})` }, g);
     svgEl("circle", { class: "landing-ring", cx: place.x, cy: place.y, r: 15 }, g);
     svgEl("circle", { class: "landing-ripple", cx: place.x, cy: place.y, r: 15 }, g);
-    if (drawMs() === 0) g.classList.add("arrived");
+    if (drawMs() === 0 || delay === 0 && reducedMotion.matches) g.classList.add("arrived");
     else later(() => g.classList.add("arrived"), delay);
+    return g;
   }
 
   /* ==========================================================================
      CARD
      ========================================================================== */
   function buildCard() {
-    const card = $("#card");
     $("#card-close").addEventListener("click", () => closeCard());
-    card.addEventListener("click", e => e.stopPropagation());
+    $("#card").addEventListener("click", e => e.stopPropagation());
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && state.openEntryId) {
+      if (e.key === "Escape" && state.openId) {
         e.preventDefault();
         closeCard();
       }
@@ -608,27 +798,37 @@
     if (!entry) return;
     if (state.currentMapId !== mapId) showMap(mapId);
 
-    clearThreads(view);
-    const pin = view.pins.get(entryId);
-    if (pin) pin.el.classList.add("active");
-    drawEntry(view, entry);
+    // If the entry is hidden by the timeline, move the timeline to include it.
+    const idx = view.orders.indexOf(entry.order ?? 0);
+    if (idx > view.tIndex) setTimeline(view, idx, { fromUser: false });
+
+    state.openKind = "entry";
+    state.openId = entryId;
+    // Re-animate the chosen thread even if it is already drawn.
+    undrawEntry(view, entryId, { fade: false });
+    if (!(state.showAll || state.removeMode)) {
+      [...view.drawn.keys()].forEach(id => { if (id !== entryId) undrawEntry(view, id); });
+    }
+    syncThreads(view);
+    refreshPins(view);
     fillCard(view, entry);
-    state.openEntryId = entryId;
   }
 
   function openEnding(mapId, endingId) {
     const view = state.views[mapId];
     const en = view && view.endings.get(endingId);
     if (!en) return;
-    clearThreads(view);
-    // Draw every small thing this ending depends on.
-    const deps = view.entries.filter(e => (en.data.dependsOn || []).includes(e.id));
-    deps.forEach((e, i) => {
-      view.pins.get(e.id)?.el.classList.add("active");
-      drawEntry(view, e, i * 500);
-    });
-    fillEndingCard(view, en.data, deps);
-    state.openEntryId = endingId;
+    state.openKind = "ending";
+    state.openId = endingId;
+    const deps = en.data.dependsOn || [];
+    // Re-animate the ending's small things in order.
+    deps.forEach(id => undrawEntry(view, id, { fade: false }));
+    if (!(state.showAll || state.removeMode)) {
+      [...view.drawn.keys()].forEach(id => { if (!deps.includes(id)) undrawEntry(view, id); });
+    }
+    syncThreads(view, { stagger: true });
+    refreshPins(view);
+    fillEndingCard(view, en.data);
   }
 
   function setCardOpen(open) {
@@ -645,11 +845,21 @@
     body.replaceChildren();
     const place = view.places.get(entry.originPlace);
     const targets = (entry.consequencePlaces || []).map(id => view.places.get(id)).filter(Boolean);
+    const { lost, cause } = lostInfo(view);
+    const removed = view.removed.has(entry.id);
+    const isLost = lost.has(entry.id) && !removed;
 
     body.append(htmlEl("p", "card-kicker", `${view.map.name} · No. ${entry.order}`));
-    const h = htmlEl("h2", "card-title", entry.title);
+    const h = htmlEl("h2", "card-title" + (removed || isLost ? " struck" : ""), entry.title);
     h.id = "card-title";
     body.append(h);
+
+    if (isLost) {
+      const root = view.entries.find(e => e.id === cause.get(entry.id));
+      body.append(htmlEl("p", "card-lost", `Never happens: it depended on ${q(root ? root.title : "something")}, which was removed.`));
+    } else if (removed) {
+      body.append(htmlEl("p", "card-lost", "Removed from the story."));
+    }
 
     if (entry.actor) {
       const p = htmlEl("p", "card-actor" + (isTodo(entry.actor) ? " todo" : ""));
@@ -657,9 +867,9 @@
       body.append(p);
     }
 
-    const q = htmlEl("blockquote", "card-quote" + (isTodo(entry.quote) ? " todo" : ""));
-    q.append(htmlEl("p", null, entry.quote || "QUOTE TODO"));
-    body.append(q);
+    const qb = htmlEl("blockquote", "card-quote" + (isTodo(entry.quote) ? " todo" : ""));
+    qb.append(htmlEl("p", null, entry.quote || "QUOTE TODO"));
+    body.append(qb);
 
     if (entry.source) body.append(htmlEl("p", "card-source", entry.source));
 
@@ -682,13 +892,17 @@
     $("#card").scrollTop = 0;
   }
 
-  function fillEndingCard(view, en, deps) {
+  function fillEndingCard(view, en) {
     const body = $("#card-body");
     body.replaceChildren();
+    const deps = view.entries.filter(e => (en.dependsOn || []).includes(e.id));
+    const isLost = deps.some(d => isGone(view, d.id));
+
     body.append(htmlEl("p", "card-kicker", `${view.map.name} · A great ending`));
-    const h = htmlEl("h2", "card-title", en.title);
+    const h = htmlEl("h2", "card-title" + (isLost ? " struck" : ""), en.title);
     h.id = "card-title";
     body.append(h);
+    if (isLost) body.append(htmlEl("p", "card-lost", "Never happens: one of the small things it needed was taken out of the story."));
     if (en.text) body.append(htmlEl("p", "card-ending-text", en.text));
 
     const box = htmlEl("div", "card-changed");
@@ -696,7 +910,7 @@
     const ul = htmlEl("ul", "card-deps");
     deps.forEach(d => {
       const li = document.createElement("li");
-      const b = htmlEl("button", "link-btn", d.title);
+      const b = htmlEl("button", "link-btn" + (isGone(view, d.id) ? " struck" : ""), d.title);
       b.type = "button";
       b.addEventListener("click", () => openEntry(view.id, d.id));
       li.append(b);
@@ -707,15 +921,230 @@
     setCardOpen(true);
   }
 
-  function closeCard({ restoreFocus = true } = {}) {
-    if (!state.openEntryId) return;
-    state.openEntryId = null;
+  /* Re-render the open card in place (e.g. after a removal changes it). */
+  function refreshOpenCard(view) {
+    if (state.openKind === "entry") {
+      const e = view.entries.find(x => x.id === state.openId);
+      if (e) fillCard(view, e);
+    } else if (state.openKind === "ending") {
+      const en = view.endings.get(state.openId);
+      if (en) fillEndingCard(view, en.data);
+    }
+  }
+
+  function closeCard({ restoreFocus = true, sync = true } = {}) {
+    if (!state.openId) return;
+    state.openId = null;
+    state.openKind = null;
     setCardOpen(false);
-    const view = state.views[state.currentMapId];
-    if (view) clearThreads(view);
+    const view = currentView();
+    if (view && sync) {
+      syncThreads(view);
+      refreshPins(view);
+    }
     if (restoreFocus && state.lastTrigger && document.contains(state.lastTrigger)) {
       state.lastTrigger.focus();
     }
+  }
+
+  /* ==========================================================================
+     TOOLBAR: Show all threads, Remove it, Reset
+     ========================================================================== */
+  function buildToolbar() {
+    $("#btn-showall").addEventListener("click", () => {
+      stopPlay();
+      setShowAll(!state.showAll);
+    });
+    $("#btn-remove").addEventListener("click", () => {
+      stopPlay();
+      setRemoveMode(!state.removeMode);
+    });
+    $("#btn-reset").addEventListener("click", () => resetRemovals());
+  }
+
+  function setShowAll(on, { stagger = true } = {}) {
+    state.showAll = on;
+    const b = $("#btn-showall");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    const view = currentView();
+    if (view) syncThreads(view, { stagger });
+  }
+
+  function setRemoveMode(on) {
+    state.removeMode = on;
+    $("#btn-remove").setAttribute("aria-pressed", on ? "true" : "false");
+    $("#stage").classList.toggle("remove-mode", on);
+    updateMapShift();   // the map frame resizes to make room for the caption
+    const view = currentView();
+    if (!on && view) {
+      view.removed.clear();
+      state.lastRemoved = null;
+    }
+    updateRemoveUI(view);
+    if (view) {
+      syncThreads(view, { stagger: on });
+      refreshPins(view);
+      refreshOpenCard(view);
+    }
+  }
+
+  function toggleRemoved(view, id) {
+    if (view.removed.has(id)) {
+      view.removed.delete(id);
+      state.lastRemoved = null;
+    } else {
+      view.removed.add(id);
+      state.lastRemoved = id;
+    }
+    syncThreads(view);
+    refreshPins(view);
+    updateRemoveUI(view);
+    refreshOpenCard(view);
+  }
+
+  function resetRemovals() {
+    const view = currentView();
+    if (!view) return;
+    view.removed.clear();
+    state.lastRemoved = null;
+    syncThreads(view, { stagger: true });
+    refreshPins(view);
+    updateRemoveUI(view);
+    refreshOpenCard(view);
+  }
+
+  /* Caption: "Without X, Y never happens." */
+  function removalCaption(view, id) {
+    const entry = view.entries.find(e => e.id === id);
+    if (!entry) return "";
+    if (entry.without) return entry.without;   // custom caption from data.js
+    const { lost } = lostInfo(view, new Set([id]));
+    const lostTitles = view.entries.filter(e => lost.has(e.id)).map(e => q(e.title));
+    view.endings.forEach(({ data }) => {
+      if ((data.dependsOn || []).some(d => d === id || lost.has(d))) lostTitles.push(q(data.title));
+    });
+    if (lostTitles.length) {
+      return `Without ${q(entry.title)}, ${listText(lostTitles)} never ${lostTitles.length > 1 ? "happen" : "happens"}.`;
+    }
+    const targets = (entry.consequencePlaces || []).map(p => view.places.get(p)).filter(Boolean);
+    const here = view.places.get(entry.originPlace);
+    if (targets.length && !(targets.length === 1 && targets[0] === here)) {
+      return `Without ${q(entry.title)}, its thread never reaches ${listText(targets.map(t => t.label))}.`;
+    }
+    return `Without ${q(entry.title)}, what it changed at ${here ? here.label : "this place"} never happens.`;
+  }
+
+  function updateRemoveUI(view) {
+    const cap = $("#caption");
+    const reset = $("#btn-reset");
+    const anyRemoved = view && view.removed.size > 0;
+    reset.hidden = !state.removeMode;
+    reset.disabled = !anyRemoved;
+    if (!state.removeMode) {
+      cap.hidden = true;
+      cap.textContent = "";
+      return;
+    }
+    cap.hidden = false;
+    cap.classList.toggle("has-loss", !!state.lastRemoved);
+    if (state.lastRemoved && view) {
+      cap.textContent = removalCaption(view, state.lastRemoved);
+    } else if (anyRemoved) {
+      cap.textContent = `${view.removed.size} small ${view.removed.size > 1 ? "things" : "thing"} removed. Choose another, or restore one by choosing it again.`;
+    } else {
+      cap.textContent = "Remove it: choose a small thing to take out of the story.";
+    }
+  }
+
+  /* ==========================================================================
+     TIMELINE
+     ========================================================================== */
+  function buildTimeline() {
+    const range = $("#tl-range");
+    range.addEventListener("input", () => {
+      stopPlay();
+      const view = currentView();
+      if (!view) return;
+      setTimeline(view, Number(range.value), { fromUser: true });
+    });
+    $("#tl-play").addEventListener("click", () => {
+      if (state.playTimer) stopPlay(); else startPlay();
+    });
+  }
+
+  function setTimeline(view, index, { fromUser = false } = {}) {
+    const i = Math.max(0, Math.min(view.orders.length - 1, index));
+    view.tIndex = i;
+    // Scrubbing turns on "show threads" so the story appears in sequence.
+    if (fromUser && !state.showAll) {
+      state.showAll = true;
+      $("#btn-showall").setAttribute("aria-pressed", "true");
+    }
+    // Close the card if its entry is now in the future.
+    if (state.openKind === "entry") {
+      const e = view.entries.find(x => x.id === state.openId);
+      if (e && (e.order ?? 0) > view.orders[i]) closeCard({ restoreFocus: false, sync: false });
+    }
+    updateTimelineUI(view);
+    syncThreads(view, { stagger: true });
+    refreshPins(view);
+  }
+
+  function updateTimelineUI(view) {
+    const range = $("#tl-range");
+    const out = $("#tl-out");
+    const ticks = $("#tl-ticks");
+    const n = view.orders.length;
+    range.min = 0;
+    range.max = Math.max(0, n - 1);
+    range.value = view.tIndex;
+    range.disabled = n < 2;
+
+    const order = view.orders[view.tIndex];
+    const here = view.entries.filter(e => (e.order ?? 0) === order);
+    const atEnd = view.tIndex === n - 1;
+    const text = here.length
+      ? `No. ${order}: ${here.map(e => e.title).join(" · ")}`
+      : "";
+    out.textContent = atEnd ? `${text}  (the whole story)` : text;
+    range.setAttribute("aria-valuetext", text || `Step ${view.tIndex + 1} of ${n}`);
+    range.style.setProperty("--fill", n > 1 ? `${(view.tIndex / (n - 1)) * 100}%` : "100%");
+
+    ticks.replaceChildren();
+    view.orders.forEach((o, i) => {
+      const t = htmlEl("span", "tl-tick" + (i <= view.tIndex ? " on" : ""));
+      t.style.left = n > 1 ? `${(i / (n - 1)) * 100}%` : "50%";
+      ticks.append(t);
+    });
+  }
+
+  function startPlay() {
+    const view = currentView();
+    if (!view || view.orders.length < 2) return;
+    closeCard({ restoreFocus: false });
+    if (view.tIndex >= view.orders.length - 1) view.tIndex = -1;
+    state.showAll = true;
+    $("#btn-showall").setAttribute("aria-pressed", "true");
+    const btn = $("#tl-play");
+    btn.classList.add("playing");
+    btn.setAttribute("aria-label", "Pause");
+    btn.textContent = "❚❚";
+    const step = () => {
+      const v = currentView();
+      if (v.tIndex >= v.orders.length - 1) { stopPlay(); return; }
+      setTimeline(v, v.tIndex + 1);
+      state.playTimer = setTimeout(step, PLAY_STEP_MS);
+    };
+    step();
+  }
+
+  function stopPlay() {
+    if (state.playTimer) clearTimeout(state.playTimer);
+    state.playTimer = null;
+    const btn = $("#tl-play");
+    btn.classList.remove("playing");
+    btn.setAttribute("aria-label", "Play the story in order");
+    btn.textContent = "▶";
   }
 
   /* ==========================================================================
@@ -728,21 +1157,36 @@
     buildTabs();
     buildMaps();
     buildCard();
+    buildToolbar();
+    buildTimeline();
     setCardOpen(false);
     window.addEventListener("resize", updateMapShift);
     const first = (DATA.settings && DATA.settings.defaultMap) || DATA.maps[0].id;
     showMap(getMap(first) ? first : DATA.maps[0].id);
 
-    // Testing hooks: index.html?map=narnia&skipIntro&open=mice
-    const q = new URLSearchParams(location.search);
-    if (q.has("map") && getMap(q.get("map"))) showMap(q.get("map"));
-    if (q.has("skipIntro")) { $("#app").hidden = false; $("#intro").hidden = true; }
-    if (q.has("open")) {
-      const id = q.get("open");
-      const view = Object.values(state.views).find(v => v.entries.some(e => e.id === id) || v.endings.has(id));
-      if (view) {
-        if (view.endings.has(id)) { showMap(view.id); openEnding(view.id, id); }
-        else openEntry(view.id, id);
+    // Testing hooks, e.g. index.html?skipIntro&map=narnia&showAll&t=3&remove=mice&open=reepicheep
+    const p = new URLSearchParams(location.search);
+    if (p.has("map") && getMap(p.get("map"))) showMap(p.get("map"));
+    if (p.has("skipIntro")) { $("#app").hidden = false; $("#intro").hidden = true; }
+    const view = currentView();
+    if (p.has("t")) {
+      const idx = view.orders.indexOf(Number(p.get("t")));
+      if (idx >= 0) setTimeline(view, idx, { fromUser: true });
+    }
+    if (p.has("showAll")) setShowAll(true);
+    if (p.has("remove")) {
+      setRemoveMode(true);
+      p.get("remove").split(",").filter(Boolean).forEach(id => {
+        const v = Object.values(state.views).find(x => x.entries.some(e => e.id === id));
+        if (v) { if (v !== currentView()) showMap(v.id), setRemoveMode(true); toggleRemoved(v, id); }
+      });
+    }
+    if (p.has("open")) {
+      const id = p.get("open");
+      const v = Object.values(state.views).find(x => x.entries.some(e => e.id === id) || x.endings.has(id));
+      if (v) {
+        if (v !== currentView()) showMap(v.id);
+        if (v.endings.has(id)) openEnding(v.id, id); else openEntry(v.id, id);
       }
     }
   }
