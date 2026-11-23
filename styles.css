@@ -245,6 +245,7 @@ body {
   pointer-events: none;
 }
 .region-label.range { fill: var(--ink-soft); letter-spacing: .3em; }
+.region-label.state { fill: var(--green); opacity: .7; letter-spacing: .25em; }
 .region-label.water {
   fill: var(--water);
   font-style: italic;

@@ -33,6 +33,22 @@
 
   function getMap(id) { return DATA.maps.find(m => m.id === id); }
 
+  /* If a map has a `projection` (west/east/north/south in degrees), any place or
+     region given as { lat, lon } is converted to x/y on the 1000x700 viewBox. */
+  function applyProjection(map) {
+    const pr = map.projection;
+    if (!pr) return;
+    const [, , w, h] = (map.viewBox || "0 0 1000 700").split(/\s+/).map(Number);
+    const conv = item => {
+      if (typeof item.lat === "number" && typeof item.lon === "number") {
+        item.x = Math.round((item.lon - pr.west) / (pr.east - pr.west) * w);
+        item.y = Math.round((pr.north - item.lat) / (pr.north - pr.south) * h);
+      }
+    };
+    (map.places || []).forEach(conv);
+    (map.regions || []).forEach(conv);
+  }
+
   /* Catmull-Rom spline through points -> smooth SVG path */
   function smoothPath(pts) {
     if (pts.length < 2) return "";
@@ -137,6 +153,7 @@
   function buildMaps() {
     const stage = $("#stage");
     DATA.maps.forEach(map => {
+      applyProjection(map);
       const root = document.createElement("section");
       root.className = "map-view";
       root.id = `view-${map.id}`;

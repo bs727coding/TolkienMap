@@ -246,29 +246,44 @@ window.STORY_DATA = {
       background: { src: "maps/narnia.svg", fit: "none", opacity: 1 },
       showRegionLabels: true,
 
+      // Layout follows the geography the books describe (not the published map):
+      // the Great River falls from the Western Wild at Caldron Pool, runs past the
+      // Lantern Waste, Beaversdam and the Fords of Beruna, and meets the sea at Cair
+      // Paravel. The Rush runs north through its gorge to the Great River; Aslan's How
+      // stands in the Great Woods to the south. The Shribble is the northern border,
+      // with Ettinsmoor, the giants' gorge and the Ruined City beyond. Southern
+      // mountains (Stormness Head) divide Narnia from Archenland; the Winding Arrow
+      // divides Archenland from the Great Desert and the road to Tashbaan.
       regions: [
-        { text: "Narnia",           x: 640, y: 262, kind: "region", size: 30 },
-        { text: "Northern Wilds",   x: 300, y: 92,  kind: "region", size: 16 },
-        { text: "Western Wild",     x: 34,  y: 300, kind: "range",  size: 12, rotate: -90 },
-        { text: "Archenland",       x: 660, y: 584, kind: "region", size: 20 },
-        { text: "Calormen",         x: 220, y: 640, kind: "region", size: 20 },
-        { text: "The Great River",  x: 680, y: 338, kind: "water",  size: 14, rotate: -4 },
-        { text: "Eastern Ocean",    x: 950, y: 470, kind: "water",  size: 16, rotate: 90 }
+        { text: "Narnia",           x: 470, y: 222, kind: "region", size: 30 },
+        { text: "Western Wild",     x: 34,  y: 330, kind: "range",  size: 12, rotate: -90 },
+        { text: "Telmar",           x: 44,  y: 430, kind: "range",  size: 11 },
+        { text: "Caldron Pool",     x: 150, y: 290, kind: "water",  size: 11 },
+        { text: "River Shribble",   x: 330, y: 141, kind: "water",  size: 12, rotate: -3 },
+        { text: "The Great River",  x: 690, y: 322, kind: "water",  size: 14, rotate: -3 },
+        { text: "River Rush",       x: 583, y: 448, kind: "water",  size: 11, rotate: -78 },
+        { text: "Glasswater",       x: 784, y: 350, kind: "water",  size: 11 },
+        { text: "Great Woods",      x: 720, y: 448, kind: "range",  size: 11 },
+        { text: "Stormness Head",   x: 545, y: 520, kind: "range",  size: 10 },
+        { text: "Archenland",       x: 680, y: 568, kind: "region", size: 20 },
+        { text: "Winding Arrow",    x: 700, y: 608, kind: "water",  size: 12, rotate: -2 },
+        { text: "Calormen",         x: 230, y: 668, kind: "region", size: 20 },
+        { text: "To Tashbaan",      x: 420, y: 640, kind: "range",  size: 10 },
+        { text: "Eastern Ocean",    x: 940, y: 470, kind: "water",  size: 16, rotate: 90 }
       ],
 
       places: [
-        { id: "lantern-waste",  label: "Lantern Waste & lamppost",   x: 230, y: 250, labelSide: "t" },
-        { id: "tumnus-cave",    label: "Tumnus's cave",              x: 260, y: 280, labelSide: "b" },
-        { id: "beavers-dam",    label: "Beavers' dam",               x: 380, y: 300, labelSide: "r" },
-        { id: "beruna",         label: "Fords of Beruna",            x: 450, y: 340, labelSide: "t" },
-        { id: "stone-table",    label: "Stone Table / Aslan's How",  x: 500, y: 380, labelSide: "b" },
-        // Lucy's sighting: placed near the How; move freely.
-        { id: "lucy-gorge",     label: "The gorge (near the How)",   x: 425, y: 398, labelSide: "l" },
-        { id: "cair-paravel",   label: "Cair Paravel",               x: 860, y: 300, labelSide: "l" },
-        { id: "ettinsmoor",     label: "Ettinsmoor",                 x: 500, y: 110, labelSide: "b" },
-        { id: "underland",      label: "Ruined City (to Underland)", x: 560, y: 70,  labelSide: "r" },
-        { id: "anvard",         label: "Anvard",                     x: 480, y: 590, labelSide: "b" },
-        { id: "calormen-desert",label: "Calormen desert",            x: 500, y: 670, labelSide: "r" },
+        { id: "lantern-waste",  label: "Lantern Waste & lamppost",   x: 215, y: 245, labelSide: "t" },
+        { id: "tumnus-cave",    label: "Tumnus's cave",              x: 262, y: 282, labelSide: "b" },
+        { id: "beavers-dam",    label: "Beaversdam",                 x: 360, y: 322, labelSide: "t" },
+        { id: "beruna",         label: "Fords of Beruna",            x: 470, y: 333, labelSide: "b" },
+        { id: "stone-table",    label: "Stone Table / Aslan's How",  x: 520, y: 405, labelSide: "b" },
+        { id: "lucy-gorge",     label: "Gorge of the Rush",          x: 592, y: 392, labelSide: "r" },
+        { id: "cair-paravel",   label: "Cair Paravel",               x: 850, y: 298, labelSide: "l" },
+        { id: "ettinsmoor",     label: "Ettinsmoor",                 x: 480, y: 112, labelSide: "b" },
+        { id: "underland",      label: "Ruined City (to Underland)", x: 560, y: 58,  labelSide: "r" },
+        { id: "anvard",         label: "Anvard",                     x: 470, y: 560, labelSide: "b" },
+        { id: "calormen-desert",label: "The Great Desert",           x: 520, y: 655, labelSide: "r" },
         { id: "utter-east",     label: "To the Utter East",          x: 965, y: 240, labelSide: "l" }
       ],
 
@@ -376,29 +391,59 @@ window.STORY_DATA = {
     },
 
     /* ======================================================================
-       MY LIFE: a journey map, not geography.
+       MY LIFE: the western United States, California to Kansas.
        Stops are drawn in the order listed; the road winds through them.
-       To add a stop: add a place here (with x, y), then point an entry at it.
-       To move a stop: change its x, y. The road follows automatically.
+
+       Places here can use REAL COORDINATES: give lat/lon instead of x/y
+       (look up any town: e.g. search "Provo Utah latitude longitude").
+       Longitude is negative in the US. The map covers roughly
+       lat 30.7 to 47.8 and lon -125.5 to -94.0.
+
+       To add a stop: add a place (lat, lon), then point an entry at it.
+       To move a stop: change its lat/lon. The road follows automatically.
        ====================================================================== */
     {
       id: "my-life",
       name: "My Life",
       viewBox: "0 0 1000 700",
       background: { src: "maps/my-life.svg", fit: "none", opacity: 1 },
+      // Matches the drawn background; change only if you swap in your own map image.
+      projection: { west: -125.5, east: -94.0, north: 47.8, south: 30.66 },
       showRegionLabels: true,
       journeyPath: true,   // draw a winding road through the places, in order
 
+      // Region labels may also use lat/lon.
       regions: [
-        { text: "The Road So Far", x: 500, y: 70, kind: "region", size: 26 }
+        { text: "The Road So Far", x: 135, y: 668, kind: "region", size: 16 },
+        { text: "Pacific Ocean",   x: 110, y: 560, kind: "water",  size: 18, rotate: 55 },
+        { text: "Washington",   lat: 47.0, lon: -119.6, kind: "state", size: 13 },
+        { text: "Oregon",       lat: 43.9, lon: -120.6, kind: "state", size: 15 },
+        { text: "California",   lat: 37.0, lon: -119.9, kind: "state", size: 15, rotate: -40 },
+        { text: "Nevada",       lat: 39.6, lon: -116.9, kind: "state", size: 15 },
+        { text: "Idaho",        lat: 43.4, lon: -114.4, kind: "state", size: 13 },
+        { text: "Montana",      lat: 47.0, lon: -108.5, kind: "state", size: 15 },
+        { text: "Wyoming",      lat: 43.0, lon: -107.6, kind: "state", size: 15 },
+        { text: "Utah",         lat: 38.7, lon: -112.6, kind: "state", size: 15 },
+        { text: "Colorado",     lat: 39.0, lon: -104.4, kind: "state", size: 15 },
+        { text: "Arizona",      lat: 34.6, lon: -112.2, kind: "state", size: 15 },
+        { text: "New Mexico",   lat: 34.4, lon: -105.9, kind: "state", size: 15 },
+        { text: "Kansas",       lat: 38.5, lon: -98.6,  kind: "state", size: 15 },
+        { text: "Nebraska",     lat: 41.6, lon: -99.8,  kind: "state", size: 15 },
+        { text: "South Dakota", lat: 44.5, lon: -100.0, kind: "state", size: 13 },
+        { text: "North Dakota", lat: 47.0, lon: -100.4, kind: "state", size: 13 },
+        { text: "Oklahoma",     lat: 35.5, lon: -97.4,  kind: "state", size: 13 },
+        { text: "Texas",        lat: 31.8, lon: -100.0, kind: "state", size: 15 },
+        { text: "Mexico",       lat: 31.7, lon: -115.7, kind: "state", size: 11 }
       ],
 
       places: [
-        { id: "lawrence",   label: "Lawrence, KS",        x: 130, y: 470, labelSide: "t" },
-        { id: "gilbert",    label: "Gilbert, AZ",         x: 300, y: 590, labelSide: "b" },
-        { id: "provo",      label: "Provo, UT (BYU)",     x: 470, y: 340, labelSide: "t" },
-        { id: "field-site", label: "Research field site", x: 690, y: 500, labelSide: "b" },
-        { id: "today",      label: "Today",               x: 870, y: 210, labelSide: "t" }
+        { id: "lawrence",   label: "Lawrence, KS",        lat: 38.97, lon: -95.24,  labelSide: "t" },
+        { id: "gilbert",    label: "Gilbert, AZ",         lat: 33.35, lon: -111.79, labelSide: "b" },
+        { id: "provo",      label: "Provo, UT (BYU)",     lat: 40.23, lon: -111.66, labelSide: "l" },
+        // PLACEHOLDER: set to your real field site
+        { id: "field-site", label: "Research field site", lat: 37.3,  lon: -109.6,  labelSide: "r" },
+        // PLACEHOLDER: set to where you are now
+        { id: "today",      label: "Today",               lat: 39.6,  lon: -110.3,  labelSide: "r" }
       ],
 
       endings: [],
