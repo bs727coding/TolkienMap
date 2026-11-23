@@ -25,6 +25,8 @@
      note                        (optional) small extra line shown on the card
 
    ENDINGS: the "great endings" that depend on small things.
+     id, title, text (short description), place, dependsOn (entry ids),
+     labelOffset (optional [dx, dy] for the ending's label; default [12, 20])
    ========================================================================== */
 
 window.STORY_DATA = {
@@ -88,13 +90,14 @@ window.STORY_DATA = {
         { id: "henneth-annun",  label: "Henneth Annûn",        x: 695, y: 495, labelSide: "t" },
         { id: "cirith-ungol",   label: "Cirith Ungol",         x: 725, y: 540, labelSide: "b", labelOffset: [14, 0] },
         { id: "black-gate",     label: "Black Gate",           x: 720, y: 420, labelSide: "r" },
-        { id: "mount-doom",     label: "Mount Doom",           x: 790, y: 520, labelSide: "r" }
+        { id: "mount-doom",     label: "Mount Doom",           x: 790, y: 520, labelSide: "r", labelOffset: [8, -3] }
       ],
 
       endings: [
         {
           id: "ring-destroyed",
           title: "The Ring is destroyed",
+          text: "On the brink of the Fire, the Ring went down into the Mountain, and Sauron's power was ended. Neither strength nor wisdom brought it there: mercy shown long before, and a gardener who would not put his master down.",
           place: "mount-doom",
           dependsOn: ["bilbo-pity", "sam-carries"]
         }
@@ -284,7 +287,7 @@ window.STORY_DATA = {
         { id: "underland",      label: "Ruined City (to Underland)", x: 560, y: 58,  labelSide: "r" },
         { id: "anvard",         label: "Anvard",                     x: 470, y: 560, labelSide: "b" },
         { id: "calormen-desert",label: "The Great Desert",           x: 520, y: 655, labelSide: "r" },
-        { id: "utter-east",     label: "To the Utter East",          x: 965, y: 240, labelSide: "l" }
+        { id: "utter-east",     label: "To the Utter East",          x: 965, y: 240, labelSide: "t", labelOffset: [-48, -4] }
       ],
 
       endings: [],
