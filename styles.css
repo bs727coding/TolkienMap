@@ -805,6 +805,7 @@ body {
 
 /* presentation mode: bigger type, quieter chrome */
 html.presenting { font-size: 125%; }
+@media (max-width: 1599px) { html.presenting { font-size: 112%; } }
 html.presenting body { font-size: 22px; }
 html.presenting { --card-w: min(620px, 38vw); }
 html.presenting .site-title { font-size: 1.15rem; }
@@ -815,11 +816,13 @@ html.presenting .place-label { font-size: 16px; }
 html.presenting .pin-label { font-size: 17px; }
 html.presenting .card-title { font-size: 2.1rem; }
 
+/* in presentation mode the step counter takes the site title's spot */
+html.presenting .site-title { visibility: hidden; }
 .present-hud {
-  position: absolute;
-  z-index: 11;
-  left: 18px;
-  bottom: 14px;
+  position: fixed;
+  z-index: 40;
+  left: 20px;
+  top: 16px;
   display: flex;
   gap: 1em;
   align-items: baseline;

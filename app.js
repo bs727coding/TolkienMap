@@ -16,7 +16,13 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   if (!DATA || !Array.isArray(DATA.maps)) {
-    document.body.innerHTML = "<p style='padding:2rem'>Could not find STORY_DATA. Check that data.js loads before app.js and has no typos.</p>";
+    document.body.innerHTML =
+      "<div style='max-width:40rem;margin:4rem auto;padding:0 1rem;font:18px/1.5 Georgia,serif'>" +
+      "<h1 style='font-weight:400'>The map data didn't load</h1>" +
+      "<p>There is probably a small typo in <b>data.js</b>: a missing comma, quote mark, or bracket " +
+      "near the last thing you edited.</p>" +
+      "<p>Press <b>F12</b> (or right-click → Inspect) and open the <b>Console</b> tab: it shows the line number. " +
+      "Fix it, save, and refresh this page.</p></div>";
     return;
   }
 
