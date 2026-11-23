@@ -39,9 +39,33 @@
     removeMode: false,    // "Remove it" mode
     lastRemoved: null,    // most recent removal (for the caption)
     playTimer: null,      // timeline autoplay
+    presenting: false,    // presentation mode
+    presentIndex: -1,     // current step in presentation mode
+    savedShowAll: false,  // Show-all state to restore after presenting
+    pairsByBook: new Map(), // book entry id -> [{ mapId, entry }] from My Life
     timers: [],           // pending animation timeouts
     frames: []            // pending animation frames
   };
+
+  const isMobile = () => matchMedia("(max-width: 760px)").matches;
+
+  /* Find which map an entry lives on. */
+  function findEntry(id) {
+    for (const map of DATA.maps) {
+      const e = (map.entries || []).find(x => x.id === id);
+      if (e) return { map, entry: e };
+    }
+    return null;
+  }
+
+  /* Index: book entry -> the My Life entries that pair with it. */
+  function buildPairs() {
+    DATA.maps.forEach(map => (map.entries || []).forEach(e => {
+      if (!e.pairsWith) return;
+      if (!state.pairsByBook.has(e.pairsWith)) state.pairsByBook.set(e.pairsWith, []);
+      state.pairsByBook.get(e.pairsWith).push({ mapId: map.id, entry: e });
+    }));
+  }
 
   /* ---------- tiny helpers ---------- */
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -239,6 +263,12 @@
       v.root.inert = !on;
     });
     const view = currentView();
+    if (state.presenting) {
+      // a new map in presentation mode starts blank
+      view.tIndex = -1;
+      state.presentIndex = -1;
+      updateHud();
+    }
     updateTimelineUI(view);
     refreshPins(view);
     // let the crossfade start before Show-all threads begin drawing
@@ -271,7 +301,8 @@
         viewBox: map.viewBox || "0 0 1000 700",
         preserveAspectRatio: "xMidYMid meet",
         role: "group",
-        "aria-label": `Map of ${map.name}`
+        "aria-label": `Map of ${map.name}`,
+        "aria-describedby": "map-help"
       });
       frame.appendChild(svg);
       buildDefs(svg, map.id);
@@ -448,7 +479,14 @@
         "data-entry": entry.id
       }, view.layers.pins);
       svgEl("title", {}, g).textContent = entry.title;
-      svgEl("circle", { class: "pin-hit", cx: x, cy: y, r: 13 }, g);
+      svgEl("circle", { class: "pin-hit", cx: x, cy: y, r: 16 }, g);
+      if (state.pairsByBook.has(entry.id)) {
+        // small diamond: this book entry has a partner on My Life
+        svgEl("path", {
+          class: "pin-pair",
+          d: `M${x + 10} ${y - 17} l5 5 l-5 5 l-5 -5 Z`
+        }, g);
+      }
       svgEl("circle", { class: "pin-halo", cx: x, cy: y, r: 13, fill: `url(#pin-glow-${view.id})` }, g);
       svgEl("circle", { class: "pin-focus", cx: x, cy: y, r: 10.5 }, g);
       svgEl("circle", { class: "pin-core", cx: x, cy: y, r: 4.6 }, g);
@@ -487,8 +525,11 @@
   }
 
   /* Update every pin's classes/labels for the timeline, removals and selection. */
+  /* Highest order currently visible (-Infinity = nothing yet, in presentation mode). */
+  const maxVisibleOrder = view => (view.tIndex < 0 ? -Infinity : view.orders[view.tIndex]);
+
   function refreshPins(view) {
-    const maxOrder = view.orders[view.tIndex];
+    const maxOrder = maxVisibleOrder(view);
     const { lost } = lostInfo(view);
     view.pins.forEach(({ el, place }, id) => {
       const entry = view.entries.find(e => e.id === id);
@@ -506,6 +547,7 @@
       if (removed) label = `Removed: ${entry.title}. Activate to restore it.`;
       else if (isLost) label = `Lost: ${entry.title}. It depended on something that was removed.`;
       else if (state.removeMode) label = `Remove ${entry.title} from the story.`;
+      if (!removed && !isLost && state.pairsByBook.has(id)) label += " Paired with an entry from My Life.";
       el.setAttribute("aria-label", label);
     });
   }
@@ -614,7 +656,7 @@
   /* Which entries should have threads on the map right now? */
   function wantedEntries(view) {
     const want = new Set();
-    const maxOrder = view.orders[view.tIndex];
+    const maxOrder = maxVisibleOrder(view);
     const { lost } = lostInfo(view);
     const ok = e => !view.removed.has(e.id) && !lost.has(e.id);
     if (state.showAll || state.removeMode) {
@@ -812,6 +854,8 @@
     syncThreads(view);
     refreshPins(view);
     fillCard(view, entry);
+    const pin = view.pins.get(entryId);
+    if (pin) revealPoint(view, pin.x, pin.y);
   }
 
   function openEnding(mapId, endingId) {
@@ -888,8 +932,58 @@
 
     if (entry.note) body.append(htmlEl("p", "card-note", entry.note));
 
+    // Cross-links between My Life and the books
+    const links = [];
+    if (entry.pairsWith) {
+      const hit = findEntry(entry.pairsWith);
+      if (hit) links.push({ label: "Pairs with", mapId: hit.map.id, mapName: hit.map.name, entry: hit.entry });
+    }
+    (state.pairsByBook.get(entry.id) || []).forEach(({ mapId, entry: life }) => {
+      links.push({ label: "In my life", mapId, mapName: getMap(mapId).name, entry: life });
+    });
+    links.forEach(l => {
+      const box = htmlEl("div", "card-pairs");
+      box.append(htmlEl("span", "card-label", l.label));
+      const b = htmlEl("button", "pair-link");
+      b.type = "button";
+      b.append(htmlEl("span", "pair-title", l.entry.title), htmlEl("span", "pair-map", ` · ${l.mapName} →`));
+      b.setAttribute("aria-label", `${l.label}: ${l.entry.title}, on the ${l.mapName} map. Go there.`);
+      b.addEventListener("click", () => jumpTo(l.mapId, l.entry.id));
+      box.append(b);
+      body.append(box);
+    });
+
     setCardOpen(true);
     $("#card").scrollTop = 0;
+  }
+
+  /* Follow a cross-link: switch tabs, open the entry, draw its thread,
+     and move keyboard focus to its pin. */
+  function jumpTo(mapId, entryId) {
+    stopPlay();
+    if (state.removeMode) setRemoveMode(false);
+    openEntry(mapId, entryId);
+    const pin = state.views[mapId].pins.get(entryId);
+    if (pin) {
+      state.lastTrigger = pin.el;
+      pin.el.focus({ preventScroll: true });
+    }
+  }
+
+  /* On phones the map scrolls sideways: bring a point into view above the sheet. */
+  function revealPoint(view, x, y) {
+    if (!isMobile()) return;
+    const scroller = view.root;
+    const s = view.frame.clientWidth / 1000;
+    const px = view.frame.offsetLeft + x * s;
+    const py = view.frame.offsetTop + y * s;
+    const card = $("#card");
+    const visibleH = scroller.clientHeight - (card.classList.contains("open") ? card.offsetHeight * 0.6 : 0);
+    scroller.scrollTo({
+      left: Math.max(0, px - scroller.clientWidth / 2),
+      top: Math.max(0, py - visibleH / 2),
+      behavior: reducedMotion.matches ? "auto" : "smooth"
+    });
   }
 
   function fillEndingCard(view, en) {
@@ -1073,7 +1167,8 @@
   }
 
   function setTimeline(view, index, { fromUser = false } = {}) {
-    const i = Math.max(0, Math.min(view.orders.length - 1, index));
+    // -1 = "nothing yet" (only used to start presentation mode on a blank map)
+    const i = Math.max(state.presenting ? -1 : 0, Math.min(view.orders.length - 1, index));
     view.tIndex = i;
     // Scrubbing turns on "show threads" so the story appears in sequence.
     if (fromUser && !state.showAll) {
@@ -1083,7 +1178,7 @@
     // Close the card if its entry is now in the future.
     if (state.openKind === "entry") {
       const e = view.entries.find(x => x.id === state.openId);
-      if (e && (e.order ?? 0) > view.orders[i]) closeCard({ restoreFocus: false, sync: false });
+      if (e && (e.order ?? 0) > maxVisibleOrder(view)) closeCard({ restoreFocus: false, sync: false });
     }
     updateTimelineUI(view);
     syncThreads(view, { stagger: true });
@@ -1097,18 +1192,18 @@
     const n = view.orders.length;
     range.min = 0;
     range.max = Math.max(0, n - 1);
-    range.value = view.tIndex;
+    range.value = Math.max(0, view.tIndex);
     range.disabled = n < 2;
 
     const order = view.orders[view.tIndex];
-    const here = view.entries.filter(e => (e.order ?? 0) === order);
+    const here = view.tIndex < 0 ? [] : view.entries.filter(e => (e.order ?? 0) === order);
     const atEnd = view.tIndex === n - 1;
     const text = here.length
       ? `No. ${order}: ${here.map(e => e.title).join(" · ")}`
-      : "";
+      : "Before the story begins";
     out.textContent = atEnd ? `${text}  (the whole story)` : text;
     range.setAttribute("aria-valuetext", text || `Step ${view.tIndex + 1} of ${n}`);
-    range.style.setProperty("--fill", n > 1 ? `${(view.tIndex / (n - 1)) * 100}%` : "100%");
+    range.style.setProperty("--fill", view.tIndex < 0 ? "0%" : n > 1 ? `${(view.tIndex / (n - 1)) * 100}%` : "100%");
 
     ticks.replaceChildren();
     view.orders.forEach((o, i) => {
@@ -1148,17 +1243,142 @@
   }
 
   /* ==========================================================================
+     PRESENTATION MODE
+     P (or the Present button) goes fullscreen with larger text.
+     → / PageDown / Space: next small thing    ← / PageUp: back
+     ↑ / ↓: previous / next map                P or Esc: exit
+     Each step draws that entry's thread (earlier ones stay, dimmed)
+     and opens its card; a map's great endings come last.
+     ========================================================================== */
+  function presentSteps(view) {
+    const steps = view.entries
+      .filter(e => !isGone(view, e.id))
+      .map(e => ({ kind: "entry", id: e.id, order: e.order ?? 0 }));
+    view.endings.forEach((_, id) => steps.push({ kind: "ending", id }));
+    return steps;
+  }
+
+  function presentGo(index) {
+    const view = currentView();
+    const steps = presentSteps(view);
+    const i = Math.max(-1, Math.min(steps.length - 1, index));
+    state.presentIndex = i;
+    if (i === -1) {
+      closeCard({ restoreFocus: false, sync: false });
+      setTimeline(view, -1);
+    } else {
+      const step = steps[i];
+      if (step.kind === "entry") {
+        setTimeline(view, view.orders.indexOf(step.order));
+        openEntry(view.id, step.id);
+      } else {
+        setTimeline(view, view.orders.length - 1);
+        openEnding(view.id, step.id);
+      }
+    }
+    updateHud();
+  }
+
+  function updateHud() {
+    const hud = $("#present-hud");
+    if (!state.presenting) { hud.hidden = true; return; }
+    const view = currentView();
+    const n = presentSteps(view).length;
+    hud.hidden = false;
+    $("#hud-pos").textContent = state.presentIndex < 0
+      ? `${view.map.name} · press → to begin`
+      : `${view.map.name} · ${state.presentIndex + 1} / ${n}`;
+  }
+
+  function enterPresentation({ fullscreen = true } = {}) {
+    if (state.presenting || !$("#intro").hidden) return;
+    stopPlay();
+    if (state.removeMode) setRemoveMode(false);
+    closeCard({ restoreFocus: false, sync: false });
+    state.presenting = true;
+    state.savedShowAll = state.showAll;
+    state.showAll = true;
+    $("#btn-showall").setAttribute("aria-pressed", "true");
+    $("#btn-present").setAttribute("aria-pressed", "true");
+    document.documentElement.classList.add("presenting");
+    const el = document.documentElement;
+    if (fullscreen && el.requestFullscreen && !document.fullscreenElement) {
+      el.requestFullscreen().catch(() => { /* fullscreen refused: present in the window */ });
+    }
+    presentGo(-1);
+    requestAnimationFrame(updateMapShift);
+  }
+
+  function exitPresentation() {
+    if (!state.presenting) return;
+    state.presenting = false;
+    document.documentElement.classList.remove("presenting");
+    $("#btn-present").setAttribute("aria-pressed", "false");
+    closeCard({ restoreFocus: false, sync: false });
+    Object.values(state.views).forEach(v => { v.tIndex = Math.max(0, v.orders.length - 1); });
+    state.showAll = state.savedShowAll;
+    $("#btn-showall").setAttribute("aria-pressed", state.showAll ? "true" : "false");
+    const view = currentView();
+    updateTimelineUI(view);
+    syncThreads(view);
+    refreshPins(view);
+    updateHud();
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    requestAnimationFrame(updateMapShift);
+  }
+
+  function changeMapBy(delta) {
+    const ids = DATA.maps.map(m => m.id);
+    const i = ids.indexOf(state.currentMapId);
+    showMap(ids[(i + delta + ids.length) % ids.length]);
+  }
+
+  function buildPresentation() {
+    $("#btn-present").addEventListener("click", () => {
+      if (state.presenting) exitPresentation(); else enterPresentation();
+    });
+
+    // Capture phase so presentation keys win over tabs/buttons that have focus.
+    window.addEventListener("keydown", e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const k = e.key;
+      if (!state.presenting) {
+        if ((k === "p" || k === "P") && $("#intro").hidden) {
+          e.preventDefault();
+          enterPresentation();
+        }
+        return;
+      }
+      const handled = () => { e.preventDefault(); e.stopPropagation(); };
+      if (k === "ArrowRight" || k === "PageDown" || k === " ") { handled(); presentGo(state.presentIndex + 1); }
+      else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { handled(); presentGo(state.presentIndex - 1); }
+      else if (k === "ArrowDown") { handled(); changeMapBy(1); }
+      else if (k === "ArrowUp") { handled(); changeMapBy(-1); }
+      else if (k === "Home") { handled(); presentGo(-1); }
+      else if (k === "p" || k === "P" || k === "Escape") { handled(); exitPresentation(); }
+    }, true);
+
+    // Leaving fullscreen (e.g. the browser's own Esc) ends presentation mode too.
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && state.presenting) exitPresentation();
+      requestAnimationFrame(updateMapShift);
+    });
+  }
+
+  /* ==========================================================================
      BOOT
      ========================================================================== */
   function init() {
     DATA.maps.forEach(applyProjection);
     validateData();
+    buildPairs();
     buildIntro();
     buildTabs();
     buildMaps();
     buildCard();
     buildToolbar();
     buildTimeline();
+    buildPresentation();
     setCardOpen(false);
     window.addEventListener("resize", updateMapShift);
     const first = (DATA.settings && DATA.settings.defaultMap) || DATA.maps[0].id;
@@ -1180,6 +1400,11 @@
         const v = Object.values(state.views).find(x => x.entries.some(e => e.id === id));
         if (v) { if (v !== currentView()) showMap(v.id), setRemoveMode(true); toggleRemoved(v, id); }
       });
+    }
+    if (p.has("present")) {
+      enterPresentation({ fullscreen: false });
+      const n = Number(p.get("present")) || 0;
+      for (let i = 0; i < n; i++) presentGo(state.presentIndex + 1);
     }
     if (p.has("open")) {
       const id = p.get("open");
