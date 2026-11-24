@@ -114,7 +114,7 @@ window.STORY_DATA = {
           originPlace: "goblin-caves",
           consequencePlaces: ["mount-doom"],
           quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, “The Shadow of the Past”",
+          source: "The Fellowship of the Ring, Book I, ch. 2, “The Shadow of the Past”, p. ___",
           changed: "Because Bilbo held back his sword in the dark, Gollum lived to follow the Ring for decades. At the edge of the Fire, when Frodo could not let it go, it was Gollum who took it, and fell.",
           order: 1,
           dependsOn: []
@@ -126,7 +126,7 @@ window.STORY_DATA = {
           originPlace: "barrow-downs",
           consequencePlaces: ["pelennor"],
           quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, “Fog on the Barrow-downs”; The Return of the King, “The Battle of the Pelennor Fields”",
+          source: "The Fellowship of the Ring, Book I, ch. 8, “Fog on the Barrow-downs”, p. ___; The Return of the King, Book V, ch. 6, “The Battle of the Pelennor Fields”, p. ___",
           changed: "The forgotten blade, made long ago to fight the Witch-king's realm, let Merry's stab break the spell that held the Nazgûl lord together, so Éowyn's stroke could end him.",
           order: 2,
           dependsOn: []
@@ -138,7 +138,7 @@ window.STORY_DATA = {
           originPlace: "lothlorien",
           consequencePlaces: ["cirith-ungol"],
           quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, “Farewell to Lórien”; The Two Towers, “Shelob's Lair”",
+          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p. ___; The Two Towers, Book IV, ch. 9, “Shelob's Lair”, p. ___",
           changed: "In Shelob's lair, the little light drove back a darkness no sword could reach. It carried Frodo and Sam through the pass into Mordor.",
           order: 3,
           dependsOn: []
@@ -150,7 +150,7 @@ window.STORY_DATA = {
           originPlace: "lothlorien",
           consequencePlaces: ["shire"],
           quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, “Farewell to Lórien”; The Return of the King, “The Grey Havens”",
+          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p. ___; The Return of the King, Book VI, ch. 9, “The Grey Havens”, p. ___",
           changed: "Sam's modest gift was enough to heal the scarred Shire: a golden tree in the Party Field and a year of plenty that people remembered for generations.",
           order: 4,
           dependsOn: []
@@ -162,7 +162,7 @@ window.STORY_DATA = {
           originPlace: "rohan-plains",
           consequencePlaces: ["fangorn"],
           quote: "QUOTE TODO",
-          source: "The Two Towers, “The Uruk-hai”",
+          source: "The Two Towers, Book III, ch. 3, “The Uruk-hai”, p. ___",
           changed: "A tiny, deliberate act told Aragorn that Pippin was alive and thinking clearly, and kept the hunters following the trail toward Fangorn.",
           order: 5,
           dependsOn: []
@@ -174,7 +174,7 @@ window.STORY_DATA = {
           originPlace: "fangorn",
           consequencePlaces: ["orthanc"],
           quote: "QUOTE TODO",
-          source: "The Two Towers, “Treebeard”",
+          source: "The Two Towers, Book III, ch. 4, “Treebeard”, p. ___",
           changed: "Two small strangers stirred the slowest people in the world to act. The Ents marched on Isengard and broke Saruman's power.",
           order: 6,
           dependsOn: []   // intentionally independent of "brooch"
@@ -186,7 +186,7 @@ window.STORY_DATA = {
           originPlace: "orthanc",
           consequencePlaces: ["dol-baran", "black-gate"],
           quote: "QUOTE TODO",
-          source: "The Two Towers, “The Voice of Saruman” and “The Palantír”",
+          source: "The Two Towers, Book III, ch. 10, “The Voice of Saruman”, p. ___; ch. 11, “The Palantír”, p. ___",
           changed: "A stone thrown in spite fell into the Company's hands. Through it Aragorn showed himself to Sauron, helping draw the Eye toward the Black Gate and away from two hobbits crossing Mordor.",
           order: 7,
           dependsOn: ["ents"]
@@ -198,7 +198,7 @@ window.STORY_DATA = {
           originPlace: "minas-tirith",
           consequencePlaces: ["pelennor"],
           quote: "QUOTE TODO",
-          source: "The Return of the King, “The Siege of Gondor”",
+          source: "The Return of the King, Book V, ch. 4, “The Siege of Gondor”, p. ___",
           changed: "As the Witch-king stood in the ruined gate facing Gandalf, a common bird greeted the dawn. Morning had come, and with it the riders of Rohan.",
           order: 8,
           dependsOn: []
@@ -210,7 +210,7 @@ window.STORY_DATA = {
           originPlace: "druadan",
           consequencePlaces: ["pelennor"],
           quote: "QUOTE TODO",
-          source: "The Return of the King, “The Ride of the Rohirrim”",
+          source: "The Return of the King, Book V, ch. 5, “The Ride of the Rohirrim”, p. ___",
           changed: "He led the host of Rohan around the enemy's road by a forgotten wagon-way, so they reached the battle unseen and in time.",
           order: 9,
           dependsOn: []
@@ -222,7 +222,7 @@ window.STORY_DATA = {
           originPlace: "minas-tirith",
           consequencePlaces: [],   // single-location glow
           quote: "QUOTE TODO",
-          source: "The Return of the King, “The Pyre of Denethor”",
+          source: "The Return of the King, Book V, ch. 7, “The Pyre of Denethor”, p. ___",
           changed: "Faramir lived to be healed by the King, to serve as Steward, and to marry Éowyn.",
           order: 10,
           dependsOn: []
@@ -234,7 +234,7 @@ window.STORY_DATA = {
           originPlace: "cirith-ungol",
           consequencePlaces: ["mount-doom"],
           quote: "QUOTE TODO",
-          source: "The Return of the King, “Mount Doom”",
+          source: "The Return of the King, Book VI, ch. 3, “Mount Doom”, p. ___",
           changed: "When Frodo could go no farther, Sam lifted him and climbed. Without that last stubborn kindness, the Quest would have ended on the mountainside.",
           order: 11,
           dependsOn: ["phial"]
@@ -303,7 +303,7 @@ window.STORY_DATA = {
           originPlace: "lantern-waste",
           consequencePlaces: [],   // single-location glow (the creation)
           quote: "QUOTE TODO",
-          source: "The Magician's Nephew",
+          source: "The Magician's Nephew, ch. 11, “Digory and His Uncle Are Both in Trouble”, p. ___; ch. 14, “The Planting of the Tree”, p. ___",
           changed: "An ordinary working man, honest and kind, was crowned the first King of Narnia, and the royal line of Archenland came down from his family.",
           note: "Order 0 uses Narnian (in-world) chronology: the creation of Narnia comes first in its history, though the book was published sixth.",
           order: 0,
@@ -316,7 +316,7 @@ window.STORY_DATA = {
           originPlace: "tumnus-cave",
           consequencePlaces: ["lantern-waste"],
           quote: "QUOTE TODO",
-          source: "The Lion, the Witch and the Wardrobe, ch. 2",
+          source: "The Lion, the Witch and the Wardrobe, ch. 2, “What Lucy Found There”, p. ___",
           changed: "One faun's change of heart sent Lucy safely back to the lamppost. Because she came home, all four children would one day come through the wardrobe.",
           order: 1,
           dependsOn: []
@@ -328,7 +328,7 @@ window.STORY_DATA = {
           originPlace: "beruna",
           consequencePlaces: [],   // single-location glow
           quote: "QUOTE TODO",
-          source: "The Lion, the Witch and the Wardrobe",
+          source: "The Lion, the Witch and the Wardrobe, ch. 10, “The Spell Begins to Break”, p. ___; ch. 17, “The Hunting of the White Stag”, p. ___",
           changed: "A few drops from a tiny bottle saved Edmund and many others wounded in the battle.",
           order: 2,
           dependsOn: []
@@ -340,7 +340,7 @@ window.STORY_DATA = {
           originPlace: "stone-table",
           consequencePlaces: ["stone-table"],   // same place, centuries later (Aslan's How)
           quote: "QUOTE TODO",
-          source: "The Lion, the Witch and the Wardrobe; Prince Caspian",
+          source: "The Lion, the Witch and the Wardrobe, ch. 15, “Deeper Magic from Before the Dawn of Time”, p. ___; Prince Caspian, ch. 14, “How All Were Very Busy”, p. ___",
           changed: "Small creatures no one noticed loosened the cords on Aslan's body. Their descendants became Talking Mice, and centuries later, at the same place, Aslan restored Reepicheep's tail for their sake.",
           order: 3,
           dependsOn: []
@@ -352,7 +352,7 @@ window.STORY_DATA = {
           originPlace: "lucy-gorge",
           consequencePlaces: ["stone-table"],
           quote: "QUOTE TODO",
-          source: "Prince Caspian",
+          source: "Prince Caspian, ch. 9, “What Lucy Saw”, p. ___; ch. 10, “The Return of the Lion”, p. ___",
           changed: "Lucy's lonely faithfulness turned the others onto Aslan's path, which brought them to Caspian's struggling army at Aslan's How.",
           order: 4,
           dependsOn: []
@@ -364,7 +364,7 @@ window.STORY_DATA = {
           originPlace: "calormen-desert",
           consequencePlaces: ["anvard"],
           quote: "QUOTE TODO",
-          source: "The Horse and His Boy",
+          source: "The Horse and His Boy, ch. 10, “The Hermit of the Southern March”, p. ___",
           changed: "When the horses were spent, Shasta kept going on foot. He reached Archenland ahead of Rabadash's army, so Anvard was warned in time.",
           order: 5,
           dependsOn: []
@@ -376,7 +376,7 @@ window.STORY_DATA = {
           originPlace: "underland",
           consequencePlaces: ["cair-paravel"],
           quote: "QUOTE TODO",
-          source: "The Silver Chair",
+          source: "The Silver Chair, ch. 12, “The Queen of Underland”, p. ___",
           changed: "With a bare foot in the fire, a Marsh-wiggle broke the enchantment, freeing Prince Rilian to come home to Narnia.",
           order: 6,
           dependsOn: []
@@ -388,7 +388,7 @@ window.STORY_DATA = {
           originPlace: "cair-paravel",
           consequencePlaces: ["utter-east"],
           quote: "QUOTE TODO",
-          source: "The Voyage of the Dawn Treader",
+          source: "The Voyage of the Dawn Treader, ch. 16, “The Very End of the World”, p. ___",
           changed: "The smallest knight sailed to the very edge of the world and went on alone into Aslan's country, fulfilling the hope he had carried since he was a child.",
           order: 7,
           dependsOn: ["mice"]
