@@ -917,8 +917,12 @@
       body.append(p);
     }
 
-    const qb = htmlEl("blockquote", "card-quote" + (isTodo(entry.quote) ? " todo" : ""));
-    qb.append(htmlEl("p", null, entry.quote || "QUOTE TODO"));
+    // quote may be one string or a list of strings (one paragraph each).
+    const quotes = (Array.isArray(entry.quote) ? entry.quote : [entry.quote]).filter(Boolean);
+    const quoteTodo = !quotes.length || quotes.every(isTodo);
+    const qb = htmlEl("blockquote", "card-quote" + (quoteTodo ? " todo" : ""));
+    if (quotes.length) quotes.forEach(q => qb.append(htmlEl("p", !quoteTodo && isTodo(q) ? "todo" : null, q)));
+    else qb.append(htmlEl("p", null, "QUOTE TODO"));
     body.append(qb);
 
     if (entry.source) body.append(htmlEl("p", "card-source", entry.source));

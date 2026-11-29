@@ -17,6 +17,7 @@
      originPlace                 place id where it began
      consequencePlaces           array of place ids where it landed ([] = single-place glow)
      quote                       "QUOTE TODO": type your own short quote here
+                                 (for two passages use a list: ["first…", "second…"])
      source                      book + chapter
      changed                     1-3 sentences: what it changed
      order                       story-chronology number (for timeline + presentation)
@@ -113,8 +114,8 @@ window.STORY_DATA = {
           actor: "Bilbo Baggins, a hobbit with a sword and a chance to kill",
           originPlace: "goblin-caves",
           consequencePlaces: ["mount-doom"],
-          quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, Book I, ch. 2, “The Shadow of the Past”, p. ___",
+          quote: "Many that live deserve death. And some that die deserve life. Can you give it to them? Then do not be too eager to deal out death in judgement. For even the very wise cannot see all ends. … My heart tells me that [Gollum] has some part to play yet, for good or ill, before the end; and when that comes, the pity of Bilbo may rule the fate of many – yours not least.",
+          source: "The Fellowship of the Ring, Book I, ch. 2, “The Shadow of the Past”, p.78",
           changed: "Because Bilbo held back his sword in the dark, Gollum lived to follow the Ring for decades. At the edge of the Fire, when Frodo could not let it go, it was Gollum who took it, and fell.",
           order: 1,
           dependsOn: []
@@ -125,8 +126,11 @@ window.STORY_DATA = {
           actor: "An old dagger taken from a barrow, carried by a hobbit",
           originPlace: "barrow-downs",
           consequencePlaces: ["pelennor"],
-          quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, Book I, ch. 8, “Fog on the Barrow-downs”, p. ___; The Return of the King, Book V, ch. 6, “The Battle of the Pelennor Fields”, p. ___",
+          quote: [
+            "For each of the hobbits he chose a dagger, long, leaf-shaped, and keen, of marvellous workmanship…",
+            "Merry’s sword had stabbed him from behind, shearing through the black mantle, and passing up beneath the hauberk had pierced the sinew behind his mighty knee."
+          ],
+          source: "The Fellowship of the Ring, Book I, ch. 8, “Fog on the Barrow-downs”, p.190; The Return of the King, Book V, ch. 6, “The Battle of the Pelennor Fields”, p.1102",
           changed: "The forgotten blade, made long ago to fight the Witch-king's realm, let Merry's stab break the spell that held the Nazgûl lord together, so Éowyn's stroke could end him.",
           order: 2,
           dependsOn: []
@@ -137,8 +141,11 @@ window.STORY_DATA = {
           actor: "A small glass holding the light of a star",
           originPlace: "lothlorien",
           consequencePlaces: ["cirith-ungol"],
-          quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p. ___; The Two Towers, Book IV, ch. 9, “Shelob's Lair”, p. ___",
+          quote: [
+            "‘In this phial,’ she said, ‘is caught the light of Eärendil’s star, set amid the waters of my fountain. It will shine still brighter when night is about you. May it be a light to you in dark places, when all other lights go out.’",
+            "‘Master, master!’ cried Sam … ‘The Lady’s gift! The star-glass! A light to you in dark places, she said it was to be. The star-glass!’"
+          ],
+          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p.491; The Two Towers, Book IV, ch. 9, “Shelob's Lair”",
           changed: "In Shelob's lair, the little light drove back a darkness no sword could reach. It carried Frodo and Sam through the pass into Mordor.",
           order: 3,
           dependsOn: []
@@ -149,8 +156,11 @@ window.STORY_DATA = {
           actor: "A plain grey box of garden soil and a single seed",
           originPlace: "lothlorien",
           consequencePlaces: ["shire"],
-          quote: "QUOTE TODO",
-          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p. ___; The Return of the King, Book VI, ch. 9, “The Grey Havens”, p. ___",
+          quote: [
+            "‘In this box there is earth from my orchard, and such blessing as Galadriel has still to bestow is upon it. It will not keep you on your road, nor defend you against any peril; but if you keep it and see your home again at last, then perhaps it may reward you.’",
+            "It was indeed a mallorn, and it was the wonder of the neighbourhood. … Altogether 1420 in the Shire was a marvellous year."
+          ],
+          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p.489; The Return of the King, Book VI, ch. 9, “The Grey Havens”, p.1339",
           changed: "Sam's modest gift was enough to heal the scarred Shire: a golden tree in the Party Field and a year of plenty that people remembered for generations.",
           order: 4,
           dependsOn: []
@@ -161,8 +171,11 @@ window.STORY_DATA = {
           actor: "Pippin, a captive hobbit, and a leaf-shaped clasp",
           originPlace: "rohan-plains",
           consequencePlaces: ["fangorn"],
-          quote: "QUOTE TODO",
-          source: "The Two Towers, Book III, ch. 3, “The Uruk-hai”, p. ___",
+          quote: [
+            "He groped with his two tied hands at his throat, and unclasped the brooch of his cloak. Just as long arms and hard claws seized him, he let it fall. ‘There I suppose it will lie until the end of time,’ he thought. ‘I don’t know why I did it.’",
+            "‘Not idly do the leaves of Lórien fall,’ said Aragorn. ‘This did not drop by chance: it was cast away as a token to any that might follow.’"
+          ],
+          source: "The Two Towers, Book III, ch. 3, “The Uruk-hai”; ch. 2, “The Riders of Rohan”",
           changed: "A tiny, deliberate act told Aragorn that Pippin was alive and thinking clearly, and kept the hunters following the trail toward Fangorn.",
           order: 5,
           dependsOn: []
@@ -173,8 +186,11 @@ window.STORY_DATA = {
           actor: "Two lost hobbits in an old forest",
           originPlace: "fangorn",
           consequencePlaces: ["orthanc"],
-          quote: "QUOTE TODO",
-          source: "The Two Towers, Book III, ch. 4, “Treebeard”, p. ___",
+          quote: [
+            "‘Of course, it is likely enough, my friends,’ he said slowly, ‘likely enough that we are going to our doom: the last march of the Ents. But if we stayed at home and did nothing, doom would find us anyway, sooner or later.’",
+            "‘They were brought to Fangorn, and their coming was like the falling of small stones that starts an avalanche in the mountains.’"
+          ],
+          source: "The Two Towers, Book III, ch. 4, “Treebeard”; ch. 5, “The White Rider”",
           changed: "Two small strangers stirred the slowest people in the world to act. The Ents marched on Isengard and broke Saruman's power.",
           order: 6,
           dependsOn: []   // intentionally independent of "brooch"
@@ -185,8 +201,11 @@ window.STORY_DATA = {
           actor: "Gríma Wormtongue, throwing in spite from Orthanc",
           originPlace: "orthanc",
           consequencePlaces: ["dol-baran", "black-gate"],
-          quote: "QUOTE TODO",
-          source: "The Two Towers, Book III, ch. 10, “The Voice of Saruman”, p. ___; ch. 11, “The Palantír”, p. ___",
+          quote: [
+            "‘Strange are the turns of fortune! Often does hatred hurt itself! I guess that, even if we had entered in, we could have found few treasures in Orthanc more precious than the thing which Wormtongue threw down at us.’",
+            "‘Now in the very hour of his great designs the heir of Isildur and the Sword are revealed; for I showed the blade re-forged to him.’"
+          ],
+          source: "The Two Towers, Book III, ch. 10, “The Voice of Saruman”; The Return of the King, Book V, ch. 2, “The Passing of the Grey Company”, p.1022",
           changed: "A stone thrown in spite fell into the Company's hands. Through it Aragorn showed himself to Sauron, helping draw the Eye toward the Black Gate and away from two hobbits crossing Mordor.",
           order: 7,
           dependsOn: ["ents"]
@@ -197,8 +216,8 @@ window.STORY_DATA = {
           actor: "An ordinary farmyard rooster",
           originPlace: "minas-tirith",
           consequencePlaces: ["pelennor"],
-          quote: "QUOTE TODO",
-          source: "The Return of the King, Book V, ch. 4, “The Siege of Gondor”, p. ___",
+          quote: "And in that very moment, away behind in some courtyard of the City, a cock crowed. Shrill and clear he crowed, recking nothing of wizardry or war, welcoming only the morning that in the sky far above the shadows of death was coming with the dawn.",
+          source: "The Return of the King, Book V, ch. 4, “The Siege of Gondor”, p.1085",
           changed: "As the Witch-king stood in the ruined gate facing Gandalf, a common bird greeted the dawn. Morning had come, and with it the riders of Rohan.",
           order: 8,
           dependsOn: []
@@ -209,8 +228,8 @@ window.STORY_DATA = {
           actor: "The chieftain of the Wild Men of the woods",
           originPlace: "druadan",
           consequencePlaces: ["pelennor"],
-          quote: "QUOTE TODO",
-          source: "The Return of the King, Book V, ch. 5, “The Ride of the Rohirrim”, p. ___",
+          quote: "‘Road is forgotten, but not by Wild Men. Over hill and behind hill it lies still under grass and tree, there behind Rimmon and down to Dîn, and back at the end to Horse-men’s road. Wild Men will show you that road.’",
+          source: "The Return of the King, Book V, ch. 5, “The Ride of the Rohirrim”, p.1089",
           changed: "He led the host of Rohan around the enemy's road by a forgotten wagon-way, so they reached the battle unseen and in time.",
           order: 9,
           dependsOn: []
@@ -221,8 +240,8 @@ window.STORY_DATA = {
           actor: "Pippin and Beregond, a hobbit and a guard who disobey",
           originPlace: "minas-tirith",
           consequencePlaces: [],   // single-location glow
-          quote: "QUOTE TODO",
-          source: "The Return of the King, Book V, ch. 7, “The Pyre of Denethor”, p. ___",
+          quote: "‘But Faramir!’ cried Pippin. ‘He is not dead, and they will burn him alive, if someone does not stop them.’",
+          source: "The Return of the King, Book V, ch. 7, “The Pyre of Denethor”, p.1113",
           changed: "Faramir lived to be healed by the King, to serve as Steward, and to marry Éowyn.",
           order: 10,
           dependsOn: []
@@ -233,8 +252,8 @@ window.STORY_DATA = {
           actor: "Samwise Gamgee, a gardener",
           originPlace: "cirith-ungol",
           consequencePlaces: ["mount-doom"],
-          quote: "QUOTE TODO",
-          source: "The Return of the King, Book VI, ch. 3, “Mount Doom”, p. ___",
+          quote: "‘Come, Mr. Frodo!’ he cried. ‘I can’t carry it for you, but I can carry you and it as well. So up you get!’",
+          source: "The Return of the King, Book VI, ch. 3, “Mount Doom”, p.1230",
           changed: "When Frodo could go no farther, Sam lifted him and climbed. Without that last stubborn kindness, the Quest would have ended on the mountainside.",
           order: 11,
           dependsOn: ["phial"]
@@ -302,8 +321,11 @@ window.STORY_DATA = {
           actor: "Frank, a cab driver from London",
           originPlace: "lantern-waste",
           consequencePlaces: [],   // single-location glow (the creation)
-          quote: "QUOTE TODO",
-          source: "The Magician's Nephew, ch. 11, “Digory and His Uncle Are Both in Trouble”, p. ___; ch. 14, “The Planting of the Tree”, p. ___",
+          quote: [
+            "“My children,” said Aslan, fixing his eyes on both of them, “you are to be the first King and Queen of Narnia.” … “Begging your pardon, sir,” he said, “and thanking you very much I’m sure (which my Missus does the same) but I ain’t no sort of chap for a job like that. I never ’ad much eddycation, you see.”",
+            "“Rise up King and Queen of Narnia, father and mother of many kings that shall be in Narnia and the Isles and Archenland. Be just and merciful and brave. The blessing is upon you.”"
+          ],
+          source: "The Magician's Nephew, ch. 11, “Digory and His Uncle Are Both in Trouble”; ch. 14, “The Planting of the Tree”",
           changed: "An ordinary working man, honest and kind, was crowned the first King of Narnia, and the royal line of Archenland came down from his family.",
           note: "Order 0 uses Narnian (in-world) chronology: the creation of Narnia comes first in its history, though the book was published sixth.",
           order: 0,
@@ -315,8 +337,8 @@ window.STORY_DATA = {
           actor: "Mr. Tumnus, a frightened faun in the Witch's pay",
           originPlace: "tumnus-cave",
           consequencePlaces: ["lantern-waste"],
-          quote: "QUOTE TODO",
-          source: "The Lion, the Witch and the Wardrobe, ch. 2, “What Lucy Found There”, p. ___",
+          quote: "“Of course I will,” said the Faun. “Of course I’ve got to. I see that now. I hadn’t known what Humans were like before I met you. Of course I can’t give you up to the Witch; not now that I know you.”",
+          source: "The Lion, the Witch and the Wardrobe, ch. 2, “What Lucy Found There”, p.9",
           changed: "One faun's change of heart sent Lucy safely back to the lamppost. Because she came home, all four children would one day come through the wardrobe.",
           order: 1,
           dependsOn: []
@@ -327,8 +349,11 @@ window.STORY_DATA = {
           actor: "A small diamond bottle given to a young girl",
           originPlace: "beruna",
           consequencePlaces: [],   // single-location glow
-          quote: "QUOTE TODO",
-          source: "The Lion, the Witch and the Wardrobe, ch. 10, “The Spell Begins to Break”, p. ___; ch. 17, “The Hunting of the White Stag”, p. ___",
+          quote: [
+            "“In this bottle,” he said, “there is cordial made of the juice of one of the fire-flowers that grow in the mountains of the sun. If you or any of your friends is hurt, a few drops of this restore them.”",
+            "Her hands trembled so much that she could hardly undo the stopper, but she managed it in the end and poured a few drops into her brother’s mouth."
+          ],
+          source: "The Lion, the Witch and the Wardrobe, ch. 10, “The Spell Begins to Break”, p.58; ch. 17, “The Hunting of the White Stag”, p.96",
           changed: "A few drops from a tiny bottle saved Edmund and many others wounded in the battle.",
           order: 2,
           dependsOn: []
@@ -339,8 +364,11 @@ window.STORY_DATA = {
           actor: "Ordinary field mice at the Stone Table",
           originPlace: "stone-table",
           consequencePlaces: ["stone-table"],   // same place, centuries later (Aslan's How)
-          quote: "QUOTE TODO",
-          source: "The Lion, the Witch and the Wardrobe, ch. 15, “Deeper Magic from Before the Dawn of Time”, p. ___; Prince Caspian, ch. 14, “How All Were Very Busy”, p. ___",
+          quote: [
+            "“They’re nibbling away at the cords!” … They could see the mice nibbling away; dozens and dozens, even hundreds, of little field mice. And at last, one by one, the ropes were all gnawed through.",
+            "“Not for the sake of your dignity, Reepicheep, but for the love that is between you and your people, and still more for the kindness your people showed me long ago when you ate away the cords that bound me on the Stone Table (and it was then, though you have long forgotten it, that you began to be Talking Mice), you shall have your tail again.”"
+          ],
+          source: "The Lion, the Witch and the Wardrobe, ch. 15, “Deeper Magic from Before the Dawn of Time”, p.85; Prince Caspian, ch. 15, “Aslan Makes a Door in the Air”, p.112",
           changed: "Small creatures no one noticed loosened the cords on Aslan's body. Their descendants became Talking Mice, and centuries later, at the same place, Aslan restored Reepicheep's tail for their sake.",
           order: 3,
           dependsOn: []
@@ -351,8 +379,11 @@ window.STORY_DATA = {
           actor: "Lucy, the youngest, whom no one believes",
           originPlace: "lucy-gorge",
           consequencePlaces: ["stone-table"],
-          quote: "QUOTE TODO",
-          source: "Prince Caspian, ch. 9, “What Lucy Saw”, p. ___; ch. 10, “The Return of the Lion”, p. ___",
+          quote: [
+            "“Where did you think you saw him?” asked Susan. “Don’t talk like a grown-up,” said Lucy, stamping her foot. “I didn’t think I saw him. I saw him.”",
+            "“Go and wake the others and tell them to follow. If they will not, then you at least must follow me alone.”"
+          ],
+          source: "Prince Caspian, ch. 9, “What Lucy Saw”, p.66; ch. 10, “The Return of the Lion”, p.76",
           changed: "Lucy's lonely faithfulness turned the others onto Aslan's path, which brought them to Caspian's struggling army at Aslan's How.",
           order: 4,
           dependsOn: []
@@ -363,8 +394,8 @@ window.STORY_DATA = {
           actor: "Shasta, a fisherman's boy, alone and on foot",
           originPlace: "calormen-desert",
           consequencePlaces: ["anvard"],
-          quote: "QUOTE TODO",
-          source: "The Horse and His Boy, ch. 10, “The Hermit of the Southern March”, p. ___",
+          quote: "Shasta’s heart fainted at these words for he felt he had no strength left. … He had not yet learned that if you do one good deed your reward usually is to be set to do another and harder and better one. But all he said out loud was: “Where is the King?”",
+          source: "The Horse and His Boy, ch. 10, “The Hermit of the Southern March”, p.79",
           changed: "When the horses were spent, Shasta kept going on foot. He reached Archenland ahead of Rabadash's army, so Anvard was warned in time.",
           order: 5,
           dependsOn: []
@@ -375,8 +406,11 @@ window.STORY_DATA = {
           actor: "Puddleglum, a gloomy Marsh-wiggle",
           originPlace: "underland",
           consequencePlaces: ["cair-paravel"],
-          quote: "QUOTE TODO",
-          source: "The Silver Chair, ch. 12, “The Queen of Underland”, p. ___",
+          quote: [
+            "With his bare foot he stamped on the fire, grinding a large part of it into ashes on the flat hearth.",
+            "“I’m on Aslan’s side even if there isn’t any Aslan to lead it. I’m going to live as like a Narnian as I can even if there isn’t any Narnia.”"
+          ],
+          source: "The Silver Chair, ch. 12, “The Queen of Underland”, pp.97–98",
           changed: "With a bare foot in the fire, a Marsh-wiggle broke the enchantment, freeing Prince Rilian to come home to Narnia.",
           order: 6,
           dependsOn: []
@@ -387,8 +421,11 @@ window.STORY_DATA = {
           actor: "Reepicheep, a Talking Mouse in a coracle",
           originPlace: "cair-paravel",
           consequencePlaces: ["utter-east"],
-          quote: "QUOTE TODO",
-          source: "The Voyage of the Dawn Treader, ch. 16, “The Very End of the World”, p. ___",
+          quote: [
+            "“Where sky and water meet, / Where the waves grow sweet, / Doubt not, Reepicheep, / To find all you seek, / There is the utter East.”",
+            "The coracle went more and more quickly, and beautifully it rushed up the wave’s side. For one split second they saw its shape and Reepicheep’s on the very top. Then it vanished, and since that moment no one can truly claim to have seen Reepicheep the Mouse."
+          ],
+          source: "The Voyage of the Dawn Treader, ch. 2, “On Board the Dawn Treader”, p.10; ch. 16, “The Very End of the World”, p.136",
           changed: "The smallest knight sailed to the very edge of the world and went on alone into Aslan's country, fulfilling the hope he had carried since he was a child.",
           order: 7,
           dependsOn: ["mice"]
@@ -443,13 +480,12 @@ window.STORY_DATA = {
       ],
 
       places: [
-        { id: "lawrence",   label: "Lawrence, KS",        lat: 38.97, lon: -95.24,  labelSide: "t" },
-        { id: "gilbert",    label: "Gilbert, AZ",         lat: 33.35, lon: -111.79, labelSide: "b" },
-        { id: "provo",      label: "Provo, UT (BYU)",     lat: 40.23, lon: -111.66, labelSide: "l" },
-        // PLACEHOLDER: set to your real field site
-        { id: "field-site", label: "Research field site", lat: 37.3,  lon: -109.6,  labelSide: "r" },
-        // PLACEHOLDER: set to where you are now
-        { id: "today",      label: "Today",               lat: 39.6,  lon: -110.3,  labelSide: "r" }
+        { id: "lawrence",     label: "Lawrence, KS",     lat: 38.97, lon: -95.24,  labelSide: "t" },
+        { id: "gilbert",      label: "Gilbert, AZ",      lat: 33.35, lon: -111.79, labelSide: "b", labelOffset: [0, 8] },
+        { id: "provo",        label: "Provo, UT (BYU)",  lat: 40.23, lon: -111.66, labelSide: "l" },
+        { id: "idaho-falls",  label: "Idaho Falls, ID",  lat: 43.49, lon: -112.03, labelSide: "t", labelOffset: [0, -8] },
+        { id: "dallas",       label: "Dallas, TX",       lat: 32.78, lon: -96.80,  labelSide: "l", labelOffset: [-10, 0] },
+        { id: "folsom",       label: "Folsom, CA",       lat: 38.68, lon: -121.18, labelSide: "t", labelOffset: [0, -10] }
       ],
 
       endings: [],
@@ -486,7 +522,7 @@ window.STORY_DATA = {
           title: "TODO: my small thing",
           actor: "TODO",
           originPlace: "provo",
-          consequencePlaces: ["field-site"],
+          consequencePlaces: ["idaho-falls"],
           quote: "TODO",
           source: "",
           changed: "TODO",
@@ -498,8 +534,8 @@ window.STORY_DATA = {
           id: "life-4",
           title: "TODO: my small thing",
           actor: "TODO",
-          originPlace: "field-site",
-          consequencePlaces: ["today"],
+          originPlace: "idaho-falls",
+          consequencePlaces: ["dallas"],
           quote: "TODO",
           source: "",
           changed: "TODO",
@@ -511,14 +547,26 @@ window.STORY_DATA = {
           id: "life-5",
           title: "TODO: my small thing",
           actor: "TODO",
-          originPlace: "today",
-          consequencePlaces: [],
+          originPlace: "dallas",
+          consequencePlaces: ["folsom"],
           quote: "TODO",
           source: "",
           changed: "TODO",
           order: 5,
           dependsOn: [],
           pairsWith: "mice"
+        },
+        {
+          id: "life-6",
+          title: "TODO: my small thing",
+          actor: "TODO",
+          originPlace: "folsom",
+          consequencePlaces: [],   // glow in place
+          quote: "TODO",
+          source: "",
+          changed: "TODO",
+          order: 6,
+          dependsOn: []
         }
       ]
     }

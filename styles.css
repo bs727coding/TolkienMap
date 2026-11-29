@@ -515,6 +515,7 @@ body {
   line-height: 1;
 }
 .card-quote p { margin: 0; }
+.card-quote p + p { margin-top: .6em; }
 .card-source {
   margin: 0 0 1.2em;
   font-size: .98rem;
@@ -568,6 +569,15 @@ body {
   border: 1.5px dashed rgba(59, 42, 26, .35);
 }
 .card-quote.todo::before { content: none; }
+/* one unfilled passage inside a list of quotes */
+.card-quote p.todo {
+  font-style: normal;
+  font-size: .78em;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+  padding: .3em .5em;
+  border: 1.5px dashed rgba(59, 42, 26, .35);
+}
 
 /* ==========================================================================
    MILESTONE 3: show all, focus dimming, remove-it mode
