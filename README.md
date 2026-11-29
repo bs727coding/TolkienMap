@@ -90,9 +90,11 @@ are negative.
 { id: "moab", label: "Moab, UT", lat: 38.57, lon: -109.55, labelSide: "r" },
 ```
 
-- The dotted road connects stops **in the order they are listed**, so reorder
-  the lines to match your chronology.
-- To remove a stop, delete its line and any entry that uses it.
+- The dotted road follows `journeyPath`, a list of place ids in order. A place
+  can appear more than once (Provo is both an early stop and the end of the
+  road). Set `journeyPath: true` to follow the order of the places list instead.
+- To remove a stop, delete its line, its id in `journeyPath`, and any entry
+  that uses it.
 - The map covers California to Kansas (lat 30.7–47.8, lon −125.5 to −94.0).
 
 ### Dependencies and "great endings" (Remove-it mode)

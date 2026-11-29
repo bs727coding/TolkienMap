@@ -453,7 +453,9 @@ window.STORY_DATA = {
       // Matches the drawn background; change only if you swap in your own map image.
       projection: { west: -125.5, east: -94.0, north: 47.8, south: 30.66 },
       showRegionLabels: true,
-      journeyPath: true,   // draw a winding road through the places, in order
+      // The winding road, in order (place ids; a place may appear twice).
+      // Set to true to follow the places list instead, or false for no road.
+      journeyPath: ["lawrence", "gilbert", "provo", "idaho-falls", "dallas", "folsom", "provo"],
 
       // Region labels may also use lat/lon.
       regions: [
@@ -482,10 +484,10 @@ window.STORY_DATA = {
       places: [
         { id: "lawrence",     label: "Lawrence, KS",     lat: 38.97, lon: -95.24,  labelSide: "t" },
         { id: "gilbert",      label: "Gilbert, AZ",      lat: 33.35, lon: -111.79, labelSide: "b", labelOffset: [0, 8] },
-        { id: "provo",        label: "Provo, UT (BYU)",  lat: 40.23, lon: -111.66, labelSide: "l" },
+        { id: "provo",        label: "Provo, UT (BYU)",  lat: 40.23, lon: -111.66, labelSide: "l", labelOffset: [-10, 0] },
         { id: "idaho-falls",  label: "Idaho Falls, ID",  lat: 43.49, lon: -112.03, labelSide: "t", labelOffset: [0, -8] },
         { id: "dallas",       label: "Dallas, TX",       lat: 32.78, lon: -96.80,  labelSide: "l", labelOffset: [-10, 0] },
-        { id: "folsom",       label: "Folsom, CA",       lat: 38.68, lon: -121.18, labelSide: "t", labelOffset: [0, -10] }
+        { id: "folsom",       label: "Folsom, CA",       lat: 38.68, lon: -121.18, labelSide: "l", labelOffset: [-8, 0] }
       ],
 
       endings: [],
@@ -561,7 +563,7 @@ window.STORY_DATA = {
           title: "TODO: my small thing",
           actor: "TODO",
           originPlace: "folsom",
-          consequencePlaces: [],   // glow in place
+          consequencePlaces: ["provo"],   // back to Provo: present day
           quote: "TODO",
           source: "",
           changed: "TODO",

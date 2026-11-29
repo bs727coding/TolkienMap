@@ -156,6 +156,9 @@
       (map.places || []).forEach(p => {
         if (typeof p.x !== "number" || typeof p.y !== "number") warn(`place "${p.id}" has no x/y (or lat/lon without a projection).`);
       });
+      if (Array.isArray(map.journeyPath)) map.journeyPath.forEach(id => {
+        if (!placeIds.has(id)) warn(`journeyPath stop "${id}" is not a place on this map.`);
+      });
       (map.entries || []).forEach(e => {
         if (entryIds.has(e.id)) warn(`duplicate entry id "${e.id}".`);
         entryIds.add(e.id);
@@ -438,7 +441,13 @@
 
   /* A winding road through the places, in the order they are listed. */
   function drawJourneyRoad(map, g) {
-    const stops = (map.places || []).map(p => [p.x, p.y]);
+    // journeyPath: true follows the places list; a list of place ids sets the
+    // route explicitly (so a place can be visited twice).
+    const byId = new Map((map.places || []).map(p => [p.id, p]));
+    const route = Array.isArray(map.journeyPath)
+      ? map.journeyPath.map(id => byId.get(id)).filter(Boolean)
+      : (map.places || []);
+    const stops = route.map(p => [p.x, p.y]);
     if (stops.length < 2) return;
     const pts = [stops[0]];
     for (let i = 1; i < stops.length; i++) {
