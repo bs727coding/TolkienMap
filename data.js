@@ -571,8 +571,8 @@ window.STORY_DATA = {
           title: "Another companionship's car crash",
           actor: "Elder Lima, a new missionary from Guatemala",
           when: "2024",
-          originPlace: "idaho-falls",
-          consequencePlaces: ["terreton"],
+          originPlace: "terreton",
+          consequencePlaces: [],   // glows in place
           quote: "",
           source: "",
           changed: "When another companionship crashed a car and lost their driving privileges, I got an emergency transfer to Terreton and trained Elder Lima. Those became some of the best and most transformational months of my mission.",
