@@ -145,7 +145,7 @@ window.STORY_DATA = {
             "‘In this phial,’ she said, ‘is caught the light of Eärendil’s star, set amid the waters of my fountain. It will shine still brighter when night is about you. May it be a light to you in dark places, when all other lights go out.’",
             "‘Master, master!’ cried Sam … ‘The Lady’s gift! The star-glass! A light to you in dark places, she said it was to be. The star-glass!’"
           ],
-          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p.491; The Two Towers, Book IV, ch. 9, “Shelob's Lair”",
+          source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p.491; The Two Towers, Book IV, ch. 9, “Shelob's Lair”, p.942",
           changed: "In Shelob's lair, the little light drove back a darkness no sword could reach. It carried Frodo and Sam through the pass into Mordor.",
           order: 3,
           dependsOn: []
@@ -175,7 +175,7 @@ window.STORY_DATA = {
             "He groped with his two tied hands at his throat, and unclasped the brooch of his cloak. Just as long arms and hard claws seized him, he let it fall. ‘There I suppose it will lie until the end of time,’ he thought. ‘I don’t know why I did it.’",
             "‘Not idly do the leaves of Lórien fall,’ said Aragorn. ‘This did not drop by chance: it was cast away as a token to any that might follow.’"
           ],
-          source: "The Two Towers, Book III, ch. 3, “The Uruk-hai”; ch. 2, “The Riders of Rohan”",
+          source: "The Two Towers, Book III, ch. 3, “The Uruk-hai”, pp.587–588; ch. 2, “The Riders of Rohan”, pp.551–552",
           changed: "A tiny, deliberate act told Aragorn that Pippin was alive and thinking clearly, and kept the hunters following the trail toward Fangorn.",
           order: 5,
           dependsOn: []
@@ -190,7 +190,7 @@ window.STORY_DATA = {
             "‘Of course, it is likely enough, my friends,’ he said slowly, ‘likely enough that we are going to our doom: the last march of the Ents. But if we stayed at home and did nothing, doom would find us anyway, sooner or later.’",
             "‘They were brought to Fangorn, and their coming was like the falling of small stones that starts an avalanche in the mountains.’"
           ],
-          source: "The Two Towers, Book III, ch. 4, “Treebeard”; ch. 5, “The White Rider”",
+          source: "The Two Towers, Book III, ch. 4, “Treebeard”, p.634; ch. 5, “The White Rider”, pp.646–649",
           changed: "Two small strangers stirred the slowest people in the world to act. The Ents marched on Isengard and broke Saruman's power.",
           order: 6,
           dependsOn: []   // intentionally independent of "brooch"
@@ -205,7 +205,7 @@ window.STORY_DATA = {
             "‘Strange are the turns of fortune! Often does hatred hurt itself! I guess that, even if we had entered in, we could have found few treasures in Orthanc more precious than the thing which Wormtongue threw down at us.’",
             "‘Now in the very hour of his great designs the heir of Isildur and the Sword are revealed; for I showed the blade re-forged to him.’"
           ],
-          source: "The Two Towers, Book III, ch. 10, “The Voice of Saruman”; The Return of the King, Book V, ch. 2, “The Passing of the Grey Company”, p.1022",
+          source: "The Two Towers, Book III, ch. 10, “The Voice of Saruman”, p.766; The Return of the King, Book V, ch. 2, “The Passing of the Grey Company”, p.1022",
           changed: "A stone thrown in spite fell into the Company's hands. Through it Aragorn showed himself to Sauron, helping draw the Eye toward the Black Gate and away from two hobbits crossing Mordor.",
           order: 7,
           dependsOn: ["ents"]
@@ -325,7 +325,7 @@ window.STORY_DATA = {
             "“My children,” said Aslan, fixing his eyes on both of them, “you are to be the first King and Queen of Narnia.” … “Begging your pardon, sir,” he said, “and thanking you very much I’m sure (which my Missus does the same) but I ain’t no sort of chap for a job like that. I never ’ad much eddycation, you see.”",
             "“Rise up King and Queen of Narnia, father and mother of many kings that shall be in Narnia and the Isles and Archenland. Be just and merciful and brave. The blessing is upon you.”"
           ],
-          source: "The Magician's Nephew, ch. 11, “Digory and His Uncle Are Both in Trouble”; ch. 14, “The Planting of the Tree”",
+          source: "The Magician's Nephew, ch. 11, “Digory and His Uncle Are Both in Trouble”, p.163; ch. 14, “The Planting of the Tree”, p.190",
           changed: "An ordinary working man, honest and kind, was crowned the first King of Narnia, and the royal line of Archenland came down from his family.",
           note: "Order 0 uses Narnian (in-world) chronology: the creation of Narnia comes first in its history, though the book was published sixth.",
           order: 0,
