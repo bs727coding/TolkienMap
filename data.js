@@ -117,6 +117,7 @@ window.STORY_DATA = {
           quote: "Many that live deserve death. And some that die deserve life. Can you give it to them? Then do not be too eager to deal out death in judgement. For even the very wise cannot see all ends. … My heart tells me that [Gollum] has some part to play yet, for good or ill, before the end; and when that comes, the pity of Bilbo may rule the fate of many – yours not least.",
           source: "The Fellowship of the Ring, Book I, ch. 2, “The Shadow of the Past”, p.78",
           changed: "Because Bilbo held back his sword in the dark, Gollum lived to follow the Ring for decades. At the edge of the Fire, when Frodo could not let it go, it was Gollum who took it, and fell.",
+          without: "Without Bilbo's pity, Gollum dies in the dark. No one is there at the Crack of Doom when Frodo cannot let go, and the Ring is never destroyed.",
           order: 1,
           dependsOn: []
         },
@@ -132,6 +133,7 @@ window.STORY_DATA = {
           ],
           source: "The Fellowship of the Ring, Book I, ch. 8, “Fog on the Barrow-downs”, p.190; The Return of the King, Book V, ch. 6, “The Battle of the Pelennor Fields”, p.1102",
           changed: "The forgotten blade, made long ago to fight the Witch-king's realm, let Merry's stab break the spell that held the Nazgûl lord together, so Éowyn's stroke could end him.",
+          without: "Without an old dagger from a barrow, Merry's stab cannot break the Witch-king's spell, and Éowyn's stroke cannot end him.",
           order: 2,
           dependsOn: []
         },
@@ -147,6 +149,7 @@ window.STORY_DATA = {
           ],
           source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p.491; The Two Towers, Book IV, ch. 9, “Shelob's Lair”, p.942",
           changed: "In Shelob's lair, the little light drove back a darkness no sword could reach. It carried Frodo and Sam through the pass into Mordor.",
+          without: "Without the phial, Frodo and Sam never get past Shelob. The Ring never enters Mordor, and Sam never carries Frodo up the mountain.",
           order: 3,
           dependsOn: []
         },
@@ -162,6 +165,7 @@ window.STORY_DATA = {
           ],
           source: "The Fellowship of the Ring, Book II, ch. 8, “Farewell to Lórien”, p.489; The Return of the King, Book VI, ch. 9, “The Grey Havens”, p.1339",
           changed: "Sam's modest gift was enough to heal the scarred Shire: a golden tree in the Party Field and a year of plenty that people remembered for generations.",
+          without: "Without a little box of earth, the Shire stays scarred: no golden mallorn, no year of plenty.",
           order: 4,
           dependsOn: []
         },
@@ -177,6 +181,7 @@ window.STORY_DATA = {
           ],
           source: "The Two Towers, Book III, ch. 3, “The Uruk-hai”, pp.587–588; ch. 2, “The Riders of Rohan”, pp.551–552",
           changed: "A tiny, deliberate act told Aragorn that Pippin was alive and thinking clearly, and kept the hunters following the trail toward Fangorn.",
+          without: "Without a dropped brooch, Aragorn has no sign that Pippin is alive, and the hunters may never follow the trail to Fangorn.",
           order: 5,
           dependsOn: []
         },
@@ -192,6 +197,7 @@ window.STORY_DATA = {
           ],
           source: "The Two Towers, Book III, ch. 4, “Treebeard”, p.634; ch. 5, “The White Rider”, pp.646–649",
           changed: "Two small strangers stirred the slowest people in the world to act. The Ents marched on Isengard and broke Saruman's power.",
+          without: "Without two lost hobbits in Fangorn, the Ents never march. Isengard stands, and the palantír never falls into the Company's hands.",
           order: 6,
           dependsOn: []   // intentionally independent of "brooch"
         },
@@ -207,6 +213,7 @@ window.STORY_DATA = {
           ],
           source: "The Two Towers, Book III, ch. 10, “The Voice of Saruman”, p.766; The Return of the King, Book V, ch. 2, “The Passing of the Grey Company”, p.1022",
           changed: "A stone thrown in spite fell into the Company's hands. Through it Aragorn showed himself to Sauron, helping draw the Eye toward the Black Gate and away from two hobbits crossing Mordor.",
+          without: "Without a stone thrown in spite, Aragorn never shows himself to Sauron, and the Eye is not drawn away from two hobbits crossing Mordor.",
           order: 7,
           dependsOn: ["ents"]
         },
@@ -219,6 +226,7 @@ window.STORY_DATA = {
           quote: "And in that very moment, away behind in some courtyard of the City, a cock crowed. Shrill and clear he crowed, recking nothing of wizardry or war, welcoming only the morning that in the sky far above the shadows of death was coming with the dawn.",
           source: "The Return of the King, Book V, ch. 4, “The Siege of Gondor”, p.1085",
           changed: "As the Witch-king stood in the ruined gate facing Gandalf, a common bird greeted the dawn. Morning had come, and with it the riders of Rohan.",
+          without: "Without the cock crowing, nothing breaks the darkest moment at the gate. It is the first sign that morning, and Rohan, have come.",
           order: 8,
           dependsOn: []
         },
@@ -231,6 +239,7 @@ window.STORY_DATA = {
           quote: "‘Road is forgotten, but not by Wild Men. Over hill and behind hill it lies still under grass and tree, there behind Rimmon and down to Dîn, and back at the end to Horse-men’s road. Wild Men will show you that road.’",
           source: "The Return of the King, Book V, ch. 5, “The Ride of the Rohirrim”, p.1089",
           changed: "He led the host of Rohan around the enemy's road by a forgotten wagon-way, so they reached the battle unseen and in time.",
+          without: "Without Ghân-buri-Ghân, the Rohirrim must fight their way down the road, and they reach Minas Tirith too late, if at all.",
           order: 9,
           dependsOn: []
         },
@@ -243,6 +252,7 @@ window.STORY_DATA = {
           quote: "‘But Faramir!’ cried Pippin. ‘He is not dead, and they will burn him alive, if someone does not stop them.’",
           source: "The Return of the King, Book V, ch. 7, “The Pyre of Denethor”, p.1113",
           changed: "Faramir lived to be healed by the King, to serve as Steward, and to marry Éowyn.",
+          without: "Without Pippin's warning and Beregond's courage, Faramir burns on his father's pyre: no Steward, no healing, no marriage to Éowyn.",
           order: 10,
           dependsOn: []
         },
@@ -255,6 +265,7 @@ window.STORY_DATA = {
           quote: "‘Come, Mr. Frodo!’ he cried. ‘I can’t carry it for you, but I can carry you and it as well. So up you get!’",
           source: "The Return of the King, Book VI, ch. 3, “Mount Doom”, p.1230",
           changed: "When Frodo could go no farther, Sam lifted him and climbed. Without that last stubborn kindness, the Quest would have ended on the mountainside.",
+          without: "Without Sam carrying Frodo, the Quest ends on the mountainside, and the Ring is never destroyed.",
           order: 11,
           dependsOn: ["phial"]
         }
@@ -327,6 +338,7 @@ window.STORY_DATA = {
           ],
           source: "The Magician's Nephew, ch. 11, “Digory and His Uncle Are Both in Trouble”, p.163; ch. 14, “The Planting of the Tree”, p.190",
           changed: "An ordinary working man, honest and kind, was crowned the first King of Narnia, and the royal line of Archenland came down from his family.",
+          without: "Without an honest cabby, Narnia has no first King, and Archenland has no royal line.",
           note: "Order 0 uses Narnian (in-world) chronology: the creation of Narnia comes first in its history, though the book was published sixth.",
           order: 0,
           dependsOn: []
@@ -340,6 +352,7 @@ window.STORY_DATA = {
           quote: "“Of course I will,” said the Faun. “Of course I’ve got to. I see that now. I hadn’t known what Humans were like before I met you. Of course I can’t give you up to the Witch; not now that I know you.”",
           source: "The Lion, the Witch and the Wardrobe, ch. 2, “What Lucy Found There”, p.9",
           changed: "One faun's change of heart sent Lucy safely back to the lamppost. Because she came home, all four children would one day come through the wardrobe.",
+          without: "Without Tumnus's change of heart, Lucy is handed to the Witch, and the wardrobe never brings the four children to Narnia.",
           order: 1,
           dependsOn: []
         },
@@ -355,6 +368,7 @@ window.STORY_DATA = {
           ],
           source: "The Lion, the Witch and the Wardrobe, ch. 10, “The Spell Begins to Break”, p.58; ch. 17, “The Hunting of the White Stag”, p.96",
           changed: "A few drops from a tiny bottle saved Edmund and many others wounded in the battle.",
+          without: "Without the cordial, Edmund and many others die of their wounds after the battle.",
           order: 2,
           dependsOn: []
         },
@@ -370,6 +384,7 @@ window.STORY_DATA = {
           ],
           source: "The Lion, the Witch and the Wardrobe, ch. 15, “Deeper Magic from Before the Dawn of Time”, p.85; Prince Caspian, ch. 15, “Aslan Makes a Door in the Air”, p.112",
           changed: "Small creatures no one noticed loosened the cords on Aslan's body. Their descendants became Talking Mice, and centuries later, at the same place, Aslan restored Reepicheep's tail for their sake.",
+          without: "Without the mice, no Talking Mice are ever made, and there is no Reepicheep to sail to the end of the world.",
           order: 3,
           dependsOn: []
         },
@@ -385,6 +400,7 @@ window.STORY_DATA = {
           ],
           source: "Prince Caspian, ch. 9, “What Lucy Saw”, p.66; ch. 10, “The Return of the Lion”, p.76",
           changed: "Lucy's lonely faithfulness turned the others onto Aslan's path, which brought them to Caspian's struggling army at Aslan's How.",
+          without: "Without Lucy's faithfulness, the others stay on the wrong path, and Caspian's army at Aslan's How waits for help that never comes.",
           order: 4,
           dependsOn: []
         },
@@ -397,6 +413,7 @@ window.STORY_DATA = {
           quote: "Shasta’s heart fainted at these words for he felt he had no strength left. … He had not yet learned that if you do one good deed your reward usually is to be set to do another and harder and better one. But all he said out loud was: “Where is the King?”",
           source: "The Horse and His Boy, ch. 10, “The Hermit of the Southern March”, p.79",
           changed: "When the horses were spent, Shasta kept going on foot. He reached Archenland ahead of Rabadash's army, so Anvard was warned in time.",
+          without: "Without Shasta running on, no warning reaches Anvard, and Rabadash's army takes Archenland by surprise.",
           order: 5,
           dependsOn: []
         },
@@ -412,6 +429,7 @@ window.STORY_DATA = {
           ],
           source: "The Silver Chair, ch. 12, “The Queen of Underland”, pp.97–98",
           changed: "With a bare foot in the fire, a Marsh-wiggle broke the enchantment, freeing Prince Rilian to come home to Narnia.",
+          without: "Without a Marsh-wiggle's bare foot in the fire, the enchantment holds, and Prince Rilian never comes home.",
           order: 6,
           dependsOn: []
         },
@@ -427,6 +445,7 @@ window.STORY_DATA = {
           ],
           source: "The Voyage of the Dawn Treader, ch. 2, “On Board the Dawn Treader”, p.10; ch. 16, “The Very End of the World”, p.136",
           changed: "The smallest knight sailed to the very edge of the world and went on alone into Aslan's country, fulfilling the hope he had carried since he was a child.",
+          without: "Without Reepicheep, no one sails on alone past the end of the world into Aslan's country.",
           order: 7,
           dependsOn: ["mice"]
         }
@@ -507,6 +526,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "The friends I made in Lawrence have stayed with me ever since; this past summer I was a groomsman at one of their weddings. Lawrence also gave me a foundation in good studying and engineering. It was my Shire.",
+          without: "Without the friends I made in Lawrence, I lose my Shire: the friendships that have lasted to this day, and the foundation I built in studying and engineering.",
           order: 1,
           dependsOn: [],
           pairsWith: "box-of-earth"
@@ -521,6 +541,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "My job gave me the last class credit I needed, and the principal signed off. Without either, I couldn't have graduated a year early. I started at BYU at 17, met some of my best friends, and my whole career trajectory changed.",
+          without: "Without one last credit and one signature, I don't graduate early or start at BYU at 17, and I never meet Nils.",
           order: 2,
           dependsOn: [],
           pairsWith: "brooch"
@@ -535,6 +556,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "On my first day moving into the dorms, I went out to play volleyball and met Nils. He has been my roommate and close friend ever since, and he has helped me through the tough parts of my time at BYU.",
+          without: "Without a volleyball game on move-in day, I never meet Nils, my roommate and close friend through all of BYU.",
           order: 3,
           dependsOn: ["life-graduate"],
           pairsWith: "ents"
@@ -549,6 +571,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "A member stepped in to help plan a wedding for two of our friends, which made it possible for them to be baptized.",
+          without: "Without a member stepping in to help plan a wedding, two of our friends are never baptized.",
           order: 4,
           dependsOn: [],
           pairsWith: "cordial"
@@ -563,6 +586,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "One night we decided to knock a few more doors in an apartment complex where we hadn't had any success, and we met Jesús and José. They accepted the gospel and were baptized, and their whole lives changed.",
+          without: "Without a few more doors that night, we never meet Jesús and José, and their lives never change the way they did.",
           order: 5,
           dependsOn: [],
           pairsWith: "shasta"
@@ -577,6 +601,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "When another companionship crashed a car and lost their driving privileges, I got an emergency transfer to Terreton and trained Elder Lima. Those became some of the best and most transformational months of my mission.",
+          without: "Without another companionship's car crash, I'm never transferred to Terreton and never train Elder Lima.",
           order: 6,
           dependsOn: [],
           pairsWith: "palantir"
@@ -591,6 +616,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "As a junior, I was doing homework in the TA lab when a senior told me about his internship at Texas Instruments and the career fair where every intern first gets an interview, and he helped me prepare. The next summer I was at TI in Dallas, making good money and growing a lot, far from friends and family.",
+          without: "Without a tip in the TA lab, I never get the TI internship, and the lonely summer in Dallas never happens.",
           order: 7,
           dependsOn: [],
           pairsWith: "ghan"
@@ -605,6 +631,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "Living alone without friends was harder than I expected. It gave me a new appreciation for good relationships, changed how I'm spending my last year at BYU, and is shaping where I go to grad school and what field I go into.",
+          without: "Without a lonely summer in Dallas, I miss the lesson about relationships that is shaping my last year at BYU and what comes next.",
           order: 8,
           dependsOn: ["life-ta-lab"],
           pairsWith: "reepicheep"
@@ -619,6 +646,7 @@ window.STORY_DATA = {
           quote: "",
           source: "",
           changed: "Folsom has always been a great place to come home to on school breaks. My family helps me keep perspective, recharge, and get ready for the next semester.",
+          without: "Without home in Folsom, I go into each semester without my family's perspective and rest.",
           note: "Still unfolding: a simple conversation at church in 2026 with a leader at a company in Folsom might lead to a job after graduation. We'll see.",
           order: 9,
           dependsOn: [],
