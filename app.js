@@ -187,6 +187,8 @@
   function buildIntro() {
     const s = DATA.settings || {};
     $("#intro-title").textContent = s.title || "";
+    $("#intro-byline").textContent = s.byline || "";
+    $("#intro-byline").hidden = !s.byline;
     $("#intro-epigraph").textContent = s.epigraph ? `“${s.epigraph}”` : "";
     $("#intro-epigraph-source").textContent = s.epigraphSource ? `— ${s.epigraphSource}` : "";
     $("#intro-text").textContent = s.intro || "";

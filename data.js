@@ -38,6 +38,7 @@ window.STORY_DATA = {
     title: "Small Beginnings, Great Endings",
     epigraph: "By small and simple things are great things brought to pass.",
     epigraphSource: "Alma 37:6",
+    byline: "Blake Sanders · English 236 Final Project",   // shown under the title on the cover
     intro: "In Tolkien and Lewis, the smallest people, objects, and acts reach across the whole world. Choose a light on the map and follow its thread.",
     enterLabel: "Enter",
     defaultMap: "middle-earth"

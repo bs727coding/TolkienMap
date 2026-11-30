@@ -107,6 +107,14 @@ body {
   letter-spacing: .01em;
   text-shadow: 0 1px 0 rgba(255, 250, 235, .6);
 }
+.intro-byline {
+  margin: -.2em 0 1.6em;
+  font-size: 1.05rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.intro-byline[hidden] { display: none; }
 .intro-epigraph {
   margin: 0 auto 1.6em;
   padding: .8em 1.2em;
