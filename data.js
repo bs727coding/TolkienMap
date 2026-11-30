@@ -455,7 +455,7 @@ window.STORY_DATA = {
       showRegionLabels: true,
       // The winding road, in order (place ids; a place may appear twice).
       // Set to true to follow the places list instead, or false for no road.
-      journeyPath: ["lawrence", "gilbert", "provo", "idaho-falls", "terreton", "folsom", "provo", "dallas", "provo"],
+      journeyPath: ["lawrence", "gilbert", "provo", "tetonia", "idaho-falls", "terreton", "folsom", "provo", "dallas", "provo"],
 
       // Region labels may also use lat/lon.
       regions: [
@@ -485,7 +485,8 @@ window.STORY_DATA = {
         { id: "lawrence",     label: "Lawrence, KS",     lat: 38.97, lon: -95.24,  labelSide: "t", labelOffset: [-6, -8] },
         { id: "gilbert",      label: "Gilbert, AZ",      lat: 33.35, lon: -111.79, labelSide: "b", labelOffset: [0, 8] },
         { id: "provo",        label: "Provo, UT (BYU)",  lat: 40.23, lon: -111.66, labelSide: "b", labelOffset: [40, 10] },
-        { id: "idaho-falls",  label: "Idaho Falls, ID",  lat: 43.49, lon: -112.03, labelSide: "b", labelOffset: [8, 8] },
+        { id: "idaho-falls",  label: "Idaho Falls, ID",  lat: 43.49, lon: -112.03, labelSide: "b", labelOffset: [0, 8] },
+        { id: "tetonia",      label: "Tetonia, ID",      lat: 43.81, lon: -111.16, labelSide: "r", labelOffset: [4, -4] },
         // Terreton is drawn a little northwest of its true spot (43.84, -112.42)
         // so its pin does not sit on top of Idaho Falls at this scale.
         { id: "terreton",     label: "Terreton, ID",     lat: 44.2,  lon: -113.0,  labelSide: "t", labelOffset: [0, -6] },
@@ -543,7 +544,7 @@ window.STORY_DATA = {
           title: "A member helps plan a wedding",
           actor: "A member of the ward and two of our friends",
           when: "2022",
-          originPlace: "idaho-falls",
+          originPlace: "tetonia",
           consequencePlaces: [],   // glows in place
           quote: "",
           source: "",
