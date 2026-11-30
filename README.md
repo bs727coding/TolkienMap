@@ -131,6 +131,23 @@ hide the built-in region labels (e.g. if your image has its own), set
 
 ---
 
+## Making one file to submit or share
+
+`index.html` needs the other files next to it. To get a single file that works
+anywhere, open a terminal in this folder and run:
+
+```
+python build.py
+```
+
+It writes `dist/Small Beginnings, Great Endings.html` (about 1.1 MB) with the
+styles, scripts, content, map images, and fonts all inside. It opens with a
+double-click and works offline. **Re-run it after every edit**, since the built
+file is a snapshot. Fonts are kept in `fonts/` (SIL Open Font License), so
+building needs no internet.
+
+---
+
 ## Using it
 
 | Action | How |
