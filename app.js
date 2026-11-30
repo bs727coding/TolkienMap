@@ -908,7 +908,7 @@
     const removed = view.removed.has(entry.id);
     const isLost = lost.has(entry.id) && !removed;
 
-    body.append(htmlEl("p", "card-kicker", `${view.map.name} · No. ${entry.order}`));
+    body.append(htmlEl("p", "card-kicker", `${view.map.name} · No. ${entry.order}${entry.when ? " · " + entry.when : ""}`));
     const h = htmlEl("h2", "card-title" + (removed || isLost ? " struck" : ""), entry.title);
     h.id = "card-title";
     body.append(h);
@@ -927,12 +927,16 @@
     }
 
     // quote may be one string or a list of strings (one paragraph each).
+    // An empty quote ("" or []) means "no quote": the box is left off.
     const quotes = (Array.isArray(entry.quote) ? entry.quote : [entry.quote]).filter(Boolean);
-    const quoteTodo = !quotes.length || quotes.every(isTodo);
-    const qb = htmlEl("blockquote", "card-quote" + (quoteTodo ? " todo" : ""));
-    if (quotes.length) quotes.forEach(q => qb.append(htmlEl("p", !quoteTodo && isTodo(q) ? "todo" : null, q)));
-    else qb.append(htmlEl("p", null, "QUOTE TODO"));
-    body.append(qb);
+    const noQuote = entry.quote === "" || (Array.isArray(entry.quote) && !entry.quote.length);
+    if (!noQuote) {
+      const quoteTodo = !quotes.length || quotes.every(isTodo);
+      const qb = htmlEl("blockquote", "card-quote" + (quoteTodo ? " todo" : ""));
+      if (quotes.length) quotes.forEach(q => qb.append(htmlEl("p", !quoteTodo && isTodo(q) ? "todo" : null, q)));
+      else qb.append(htmlEl("p", null, "QUOTE TODO"));
+      body.append(qb);
+    }
 
     if (entry.source) body.append(htmlEl("p", "card-source", entry.source));
 

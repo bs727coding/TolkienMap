@@ -455,7 +455,7 @@ window.STORY_DATA = {
       showRegionLabels: true,
       // The winding road, in order (place ids; a place may appear twice).
       // Set to true to follow the places list instead, or false for no road.
-      journeyPath: ["lawrence", "gilbert", "provo", "idaho-falls", "dallas", "folsom", "provo"],
+      journeyPath: ["lawrence", "gilbert", "provo", "idaho-falls", "terreton", "folsom", "provo", "dallas", "provo"],
 
       // Region labels may also use lat/lon.
       regions: [
@@ -482,10 +482,13 @@ window.STORY_DATA = {
       ],
 
       places: [
-        { id: "lawrence",     label: "Lawrence, KS",     lat: 38.97, lon: -95.24,  labelSide: "t" },
+        { id: "lawrence",     label: "Lawrence, KS",     lat: 38.97, lon: -95.24,  labelSide: "t", labelOffset: [-6, -8] },
         { id: "gilbert",      label: "Gilbert, AZ",      lat: 33.35, lon: -111.79, labelSide: "b", labelOffset: [0, 8] },
-        { id: "provo",        label: "Provo, UT (BYU)",  lat: 40.23, lon: -111.66, labelSide: "l", labelOffset: [-10, 0] },
-        { id: "idaho-falls",  label: "Idaho Falls, ID",  lat: 43.49, lon: -112.03, labelSide: "t", labelOffset: [0, -8] },
+        { id: "provo",        label: "Provo, UT (BYU)",  lat: 40.23, lon: -111.66, labelSide: "b", labelOffset: [40, 10] },
+        { id: "idaho-falls",  label: "Idaho Falls, ID",  lat: 43.49, lon: -112.03, labelSide: "b", labelOffset: [8, 8] },
+        // Terreton is drawn a little northwest of its true spot (43.84, -112.42)
+        // so its pin does not sit on top of Idaho Falls at this scale.
+        { id: "terreton",     label: "Terreton, ID",     lat: 44.2,  lon: -113.0,  labelSide: "t", labelOffset: [0, -6] },
         { id: "dallas",       label: "Dallas, TX",       lat: 32.78, lon: -96.80,  labelSide: "l", labelOffset: [-10, 0] },
         { id: "folsom",       label: "Folsom, CA",       lat: 38.68, lon: -121.18, labelSide: "l", labelOffset: [-8, 0] }
       ],
@@ -494,81 +497,131 @@ window.STORY_DATA = {
 
       entries: [
         {
-          id: "life-1",
-          title: "TODO: my small thing",
-          actor: "TODO",
+          id: "life-lawrence",
+          title: "Good friends in my Shire",
+          actor: "Friends from Lawrence who have stuck with me",
+          when: "2017–2021",
           originPlace: "lawrence",
-          consequencePlaces: ["gilbert"],
-          quote: "TODO",
+          consequencePlaces: [],   // glows in place
+          quote: "",
           source: "",
-          changed: "TODO",
+          changed: "The friends I made in Lawrence have stayed with me ever since; this past summer I was a groomsman at one of their weddings. Lawrence also gave me a foundation in good studying and engineering. It was my Shire.",
           order: 1,
           dependsOn: [],
-          pairsWith: "bilbo-pity"
+          pairsWith: "box-of-earth"
         },
         {
-          id: "life-2",
-          title: "TODO: my small thing",
-          actor: "TODO",
+          id: "life-graduate",
+          title: "One last credit and one signature",
+          actor: "My job and my high school principal",
+          when: "2021",
           originPlace: "gilbert",
           consequencePlaces: ["provo"],
-          quote: "TODO",
+          quote: "",
           source: "",
-          changed: "TODO",
+          changed: "My job gave me the last class credit I needed, and the principal signed off. Without either, I couldn't have graduated a year early. I started at BYU at 17, met some of my best friends, and my whole career trajectory changed.",
           order: 2,
           dependsOn: [],
-          pairsWith: "phial"
+          pairsWith: "brooch"
         },
         {
-          id: "life-3",
-          title: "TODO: my small thing",
-          actor: "TODO",
+          id: "life-nils",
+          title: "Going out to play volleyball",
+          actor: "Nils, a stranger on the volleyball court",
+          when: "2021",
           originPlace: "provo",
-          consequencePlaces: ["idaho-falls"],
-          quote: "TODO",
+          consequencePlaces: [],   // glows in place
+          quote: "",
           source: "",
-          changed: "TODO",
+          changed: "On my first day moving into the dorms, I went out to play volleyball and met Nils. He has been my roommate and close friend ever since, and he has helped me through the tough parts of my time at BYU.",
           order: 3,
-          dependsOn: [],
+          dependsOn: ["life-graduate"],
           pairsWith: "ents"
         },
         {
-          id: "life-4",
-          title: "TODO: my small thing",
-          actor: "TODO",
+          id: "life-wedding",
+          title: "A member helps plan a wedding",
+          actor: "A member of the ward and two of our friends",
+          when: "2022",
           originPlace: "idaho-falls",
-          consequencePlaces: ["dallas"],
-          quote: "TODO",
+          consequencePlaces: [],   // glows in place
+          quote: "",
           source: "",
-          changed: "TODO",
+          changed: "A member stepped in to help plan a wedding for two of our friends, which made it possible for them to be baptized.",
           order: 4,
+          dependsOn: [],
+          pairsWith: "cordial"
+        },
+        {
+          id: "life-doors",
+          title: "Knocking a few more doors",
+          actor: "Jesús and José, two men from Venezuela",
+          when: "2023",
+          originPlace: "idaho-falls",
+          consequencePlaces: [],   // glows in place
+          quote: "",
+          source: "",
+          changed: "One night we decided to knock a few more doors in an apartment complex where we hadn't had any success, and we met Jesús and José. They accepted the gospel and were baptized, and their whole lives changed.",
+          order: 5,
           dependsOn: [],
           pairsWith: "shasta"
         },
         {
-          id: "life-5",
-          title: "TODO: my small thing",
-          actor: "TODO",
-          originPlace: "dallas",
-          consequencePlaces: ["folsom"],
-          quote: "TODO",
+          id: "life-transfer",
+          title: "Another companionship's car crash",
+          actor: "Elder Lima, a new missionary from Guatemala",
+          when: "2024",
+          originPlace: "idaho-falls",
+          consequencePlaces: ["terreton"],
+          quote: "",
           source: "",
-          changed: "TODO",
-          order: 5,
+          changed: "When another companionship crashed a car and lost their driving privileges, I got an emergency transfer to Terreton and trained Elder Lima. Those became some of the best and most transformational months of my mission.",
+          order: 6,
           dependsOn: [],
-          pairsWith: "mice"
+          pairsWith: "palantir"
         },
         {
-          id: "life-6",
-          title: "TODO: my small thing",
-          actor: "TODO",
-          originPlace: "folsom",
-          consequencePlaces: ["provo"],   // back to Provo: present day
-          quote: "TODO",
+          id: "life-ta-lab",
+          title: "A tip in the TA lab",
+          actor: "A senior in the engineering TA lab",
+          when: "2025",
+          originPlace: "provo",
+          consequencePlaces: ["dallas"],
+          quote: "",
           source: "",
-          changed: "TODO",
-          order: 6,
-          dependsOn: []
+          changed: "As a junior, I was doing homework in the TA lab when a senior told me about his internship at Texas Instruments and the career fair where every intern first gets an interview, and he helped me prepare. The next summer I was at TI in Dallas, making good money and growing a lot, far from friends and family.",
+          order: 7,
+          dependsOn: [],
+          pairsWith: "ghan"
+        },
+        {
+          id: "life-dallas",
+          title: "A lonely summer",
+          actor: "An apartment alone in Dallas",
+          when: "Summer 2026",
+          originPlace: "dallas",
+          consequencePlaces: ["provo"],
+          quote: "",
+          source: "",
+          changed: "Living alone without friends was harder than I expected. It gave me a new appreciation for good relationships, changed how I'm spending my last year at BYU, and is shaping where I go to grad school and what field I go into.",
+          order: 8,
+          dependsOn: ["life-ta-lab"],
+          pairsWith: "reepicheep"
+        },
+        {
+          id: "life-folsom",
+          title: "Coming home between semesters",
+          actor: "My family",
+          when: "2024–2026",
+          originPlace: "folsom",
+          consequencePlaces: ["provo"],
+          quote: "",
+          source: "",
+          changed: "Folsom has always been a great place to come home to on school breaks. My family helps me keep perspective, recharge, and get ready for the next semester.",
+          note: "Still unfolding: a simple conversation at church in 2026 with a leader at a company in Folsom might lead to a job after graduation. We'll see.",
+          order: 9,
+          dependsOn: [],
+          pairsWith: "sam-carries"
         }
       ]
     }

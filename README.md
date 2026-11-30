@@ -76,6 +76,9 @@ Each My Life entry is a placeholder. Rewrite `title`, `actor`, `quote`, and
    and presentation mode includes it in `order`.
 
 **Optional fields:**
+- `when`: a date shown at the top of the card, for example `"2021"` or `"Summer 2026"`.
+- `quote: ""` (empty) leaves the quote box off the card entirely; `"TODO"` shows
+  a dashed reminder box instead.
 - `note`: an extra line at the bottom of the card.
 - `without`: your own caption for Remove-it mode, for example
   `"Without Bilbo's pity, the Ring is never destroyed."`
